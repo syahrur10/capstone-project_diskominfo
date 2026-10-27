@@ -62,24 +62,22 @@ Proyek ini adalah **peningkatan (upgrade) website SDN Bandarharjo 02 Semarang**,
 | **Galeri** | Foto kegiatan dengan filter kategori + lightbox |
 | **Kuis Cerdas** | Kuis asah otak adaptif (lihat bagian di bawah) |
 | **Pengumuman** | Daftar pengumuman resmi |
-| **Kontak & Pengaduan** | Alamat, peta, formulir yang terkirim lewat Email |
+| **Kontak & Pengaduan** | Alamat, peta, formulir yang terkirim lewat email (FormSubmit) |
 | **Tautan** | Dropdown ke Dinas Pendidikan, Kemendikdasmen, Rapor Pendidikan, dll. |
 
-### Animasi & Interaksi
-- Preloader logo memantul
-- **Kursor kustom** (titik + cincin) dengan **jejak bintang** dan ledakan bintang saat klik
-- Background hero bergerak: foto zoom + parallax, awan melayang, ikon melayang mengikuti mouse, ombak
-- Header transparan yang berubah solid saat scroll, menu dengan teks bergulir
-- Angka statistik berhitung naik, teks ketik otomatis, reveal bertahap saat scroll
-- Kartu miring 3D, tombol magnetik + ripple, marquee teks & foto berjalan
-- Progress bar scroll dan tombol kembali ke atas
-- Menghormati pengaturan *reduced motion* & otomatis mati di layar sentuh
+### Tampilan & Interaksi
+- Tampilan situs **profesional**: header putih yang menempel saat scroll, tipografi Newsreader + Manrope, palet navy–emas dari logo, ikon garis SVG
+- Preloader logo hanya muncul **sekali per sesi** (kunjungan pertama), tidak muncul lagi saat pindah halaman
+- Efek secukupnya: progress bar scroll, tombol kembali ke atas, angka statistik berhitung naik
+- Gambar yang belum ada otomatis diganti placeholder, jadi tidak muncul ikon gambar rusak
+- Menghormati pengaturan *reduced motion*
+- **Halaman Kuis Cerdas sengaja tetap ceria**, dengan karakter SVG beranimasi (maskot Pak Hoot, 6 karakter pemain, ilustrasi soal)
 
 ## 🧠 Kuis Cerdas (Fitur Machine Learning)
 
-Kuis asah otak untuk siswa SD dengan maskot burung hantu **Pak Hoot**, roket penanda progres, timer, suara, konfeti, dan papan juara.
+Kuis asah otak untuk siswa SD dengan maskot burung hantu **Pak Hoot** (karakter SVG beranimasi), roket penanda progres, timer, suara, konfeti, dan papan juara.
 
-**Topik:** 🧮 Hitung Cepat · 🔢 Pola Angka · 🎨 Pola Gambar · 🧩 Logika (10 tingkat kesulitan, soal dibuat otomatis).
+**Topik:** Hitung Cepat · Pola Angka · Pola Gambar · Logika (10 tingkat kesulitan, soal dibuat otomatis).
 
 **Cara kerja "Otak AI"** (`assets/js/quiz-engine.js`):
 
@@ -98,7 +96,7 @@ Kuis asah otak untuk siswa SD dengan maskot burung hantu **Pak Hoot**, roket pen
 
 - **Vite 5**: multi-page build
 - **HTML5, CSS3, JavaScript (ES Modules)**: tanpa framework
-- **Google Fonts**: Fredoka & Nunito
+- **Google Fonts**: Newsreader & Manrope (situs), Fredoka & Nunito (kuis)
 - **Web Audio API & Canvas**: efek suara, konfeti, grafik hasil kuis
 - **Vercel**: hosting
 
@@ -112,7 +110,8 @@ sdn-bandarharjo-02/
 │   ├── css/
 │   │   ├── base.css            # variabel warna, tipografi, tombol
 │   │   ├── layout.css          # header, menu, footer
-│   │   ├── effects.css         # preloader, kursor, background bergerak
+│   │   ├── effects.css         # preloader (sekali per sesi), progress, placeholder gambar
+│   │   ├── chars.css           # animasi karakter SVG kuis
 │   │   ├── pages.css           # tampilan tiap halaman
 │   │   └── quiz.css            # tampilan kuis
 │   └── js/
@@ -134,11 +133,12 @@ Semua isi website ada di **`assets/js/data/content.js`**:
 
 | Yang ingin diubah | Variabel |
 |---|---|
-| Alamat, email, telepon, sosial media | `SITE` |
+| Alamat, email (juga tujuan formulir pengaduan), telepon, sosial media | `SITE` |
 | Statistik beranda | `STATS` |
 | Berita / Pengumuman / Lomba | `BERITA` / `PENGUMUMAN` / `LOMBA` |
 | Foto galeri | `GALERI` |
 | Mata pelajaran | `KURIKULUM` |
+| Slider beranda (flyer event) | `SLIDER` — gambar di `public/assets/images/slider/` |
 | Menu Tautan | `TAUTAN` |
 
 **Mengganti foto:** timpa file di `public/assets/images/` (`hero-bg.jpg`, `page-hero.jpg`, `sambutan.jpg`) dan `public/assets/images/galeri/` dengan nama yang sama, atau ubah nama file di `content.js`.
@@ -153,7 +153,7 @@ Semua isi website ada di **`assets/js/data/content.js`**:
 
 Proyek ini masih dalam tahap pengembangan. Beberapa hal **masih placeholder** dan harus diganti data asli sebelum rilis:
 
-- [ ] Email sekolah (penerima formulir pengaduan; aktivasi FormSubmit saat pertama kali) dan link sosial media
+- [ ] Link sosial media. Untuk formulir pengaduan: kirim 1 pesan uji coba lalu klik tautan aktivasi FormSubmit di email sekolah (hanya sekali)
 - [ ] Data bertanda **"CONTOH"**: jumlah siswa/guru, akreditasi, visi-misi, berita, pengumuman, nama kepala sekolah
 - [ ] Foto latar & galeri (saat ini gambar ilustrasi dummy)
 - [ ] Sejarah singkat sekolah dan daftar ekstrakurikuler

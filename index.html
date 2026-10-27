@@ -1,202 +1,96 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Beranda | SDN Bandarharjo 02 Semarang</title>
-    <meta
-      name="description"
-      content="Website resmi SDN Bandarharjo 02 Semarang: profil, akademik, lomba, galeri, pengumuman, agenda, dan informasi lengkap sekolah."
-    />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="stylesheet" href="/assets/css/base.css" />
-    <link rel="stylesheet" href="/assets/css/layout.css" />
-    <link rel="stylesheet" href="/assets/css/effects.css" />
-    <link rel="stylesheet" href="/assets/css/pages.css" />
-    <link rel="stylesheet" href="/assets/css/formal.css" />
-  </head>
-  <body data-page="home">
-    <div id="preloader">
-      <div class="pl-box">
-        <img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="" />
-        <p>Memuat SDN Bandarharjo 02…</p>
-        <div class="pl-bar"><i></i></div>
-      </div>
-    </div>
-    <div id="site-header"></div>
-    <main>
-      <section
-        class="slider"
-        id="hero"
-        aria-label="Sorotan sekolah"
-        aria-roledescription="carousel"
-      ></section>
-      <div class="container">
-        <nav class="quick" data-render="quick" aria-label="Akses cepat"></nav>
-      </div>
-
-      <section class="section" style="padding-bottom: 2rem">
-        <div class="container">
-          <div class="stats" data-render="stats"></div>
-        </div>
-      </section>
-
-      <section class="section" style="padding-top: 2rem">
-        <div class="container split">
-          <div class="photo-frame reveal reveal-left">
-            <img
-              src="/assets/images/sambutan.jpg"
-              alt="Gedung SDN Bandarharjo 02"
-            />
-          </div>
-          <div class="reveal reveal-right">
-            <span class="eyebrow">Sambutan Kepala Sekolah</span>
-            <h2>Mendidik dengan Hati, Membangun Masa Depan</h2>
-            <p style="margin: 1.2rem 0">
-              Assalamu'alaikum Wr. Wb. Selamat datang di website resmi SDN
-              Bandarharjo 02. Melalui website ini kami berharap informasi
-              sekolah dapat diakses dengan mudah oleh orang tua, siswa, dan
-              masyarakat. Bersama, kita wujudkan lingkungan belajar yang aman,
-              tertib, dan berkarakter.
-            </p>
-            <div class="sig" data-render="principal"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section alt">
-        <div class="container two-col">
-          <div class="reveal">
-            <span class="eyebrow">Profil Singkat</span>
-            <h2>Identitas Sekolah</h2>
-            <div class="table-wrap" style="margin-top: 1.4rem">
-              <table class="info-table">
-                <tbody data-render="info"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="reveal">
-            <span class="eyebrow">Visi</span>
-            <h2>Arah Kami</h2>
-            <p style="margin: 1rem 0">
-              Terwujudnya peserta didik yang beriman, cerdas, berkarakter,
-              berprestasi, dan peduli lingkungan.
-              <small>(contoh: sesuaikan dengan visi asli)</small>
-            </p>
-            <a class="btn btn-navy" href="/pages/profil.html">Selengkapnya</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="container">
-          <div class="section-head center">
-            <span class="eyebrow">Program Unggulan</span>
-            <h2>Pendidikan yang Utuh dan Berkarakter</h2>
-          </div>
-          <div class="grid grid-4" data-render="program"></div>
-        </div>
-      </section>
-
-      <section class="section alt">
-        <div class="container">
-          <div class="section-head row">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beranda | SDN Bandarharjo 02 Semarang</title>
+  <meta name="description" content="Website resmi SDN Bandarharjo 02 Semarang: profil, akademik, lomba, galeri, kuis cerdas, dan pengumuman.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script>try{if(sessionStorage.getItem('sdn02-pl'))document.documentElement.classList.add('no-pl');else sessionStorage.setItem('sdn02-pl','1')}catch(e){}</script>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/effects.css">
+  <link rel="stylesheet" href="/assets/css/chars.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body data-page="home">
+  <div id="preloader" aria-hidden="true"><div class="pl-box"><img src="/assets/images/logo-sdn-bandarharjo-02.png" alt=""><p>Memuat SDN Bandarharjo 02</p><div class="pl-bar"><i></i></div></div></div>
+  <div id="site-header"></div>
+  <main>
+    <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Sorotan sekolah">
+      <div class="hero-slides" id="hero-slides">
+        <!-- Slide default (statis agar tetap tampil tanpa JavaScript). Slide flyer ditambahkan dari SLIDER di content.js -->
+        <div class="slide slide-default active" data-slide="default">
+          <div class="hero-bg"></div><div class="hero-overlay"></div>
+          <div class="container hero-grid">
             <div>
-              <span class="eyebrow">Sarana &amp; Prasarana</span>
-              <h2>Fasilitas Sekolah</h2>
-            </div>
-            <a class="more" href="/pages/profil.html">Lihat profil lengkap</a>
-          </div>
-          <div class="grid grid-4" data-render="fasilitas"></div>
-        </div>
-      </section>
-
-      <section class="section" id="agenda">
-        <div class="container two-col">
-          <div>
-            <div class="section-head row" style="margin-bottom: 1.6rem">
-              <div>
-                <span class="eyebrow">Berita Terbaru</span>
-                <h2>Kabar dari Sekolah</h2>
+              <h1>Sekolah dasar yang menumbuhkan karakter, kecerdasan, dan prestasi</h1>
+              <p>SDN Bandarharjo 02 Semarang melayani pendidikan dasar di Semarang Utara dengan pembelajaran yang aktif, santun, dan peduli lingkungan.</p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="/pages/profil.html">Kenali sekolah kami</a>
+                <a class="btn btn-ghost" href="/pages/kuis.html">Coba Kuis Cerdas</a>
               </div>
             </div>
-            <div class="news-list" data-render="beritaList"></div>
+            <div class="hero-logo"><div class="logo-card"><img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo SDN Bandarharjo 02 Semarang"><b>SDN Bandarharjo 02</b><span>Kecamatan Semarang Utara, Kota Semarang</span></div></div>
           </div>
-          <aside class="agenda reveal">
-            <h3>Agenda Sekolah</h3>
-            <ul data-render="agenda"></ul>
-          </aside>
         </div>
-      </section>
+      </div>
+      <button class="hs-nav hs-prev" type="button" aria-label="Slide sebelumnya" hidden>&#8249;</button>
+      <button class="hs-nav hs-next" type="button" aria-label="Slide berikutnya" hidden>&#8250;</button>
+      <div class="hs-dots" role="tablist" aria-label="Pilih slide" hidden></div>
+    </section>
 
-      <section class="section">
-        <div class="container">
-          <div class="quiz-promo reveal">
-            <div>
-              <span class="eyebrow" style="color: var(--gold)"
-                >Layanan Belajar Digital</span
-              >
-              <h2>Kuis Cerdas</h2>
-              <p>
-                Latihan berhitung, pola, dan logika yang menyesuaikan kemampuan
-                siswa secara otomatis dengan teknologi machine learning.
-              </p>
-              <a class="btn btn-primary" href="/pages/kuis.html"
-                >Mulai Latihan</a
-              >
-            </div>
-            <div class="owl" aria-hidden="true">🦉</div>
-          </div>
-        </div>
-      </section>
+    <div class="container"><div class="stats" data-render="stats"></div></div>
 
-      <section class="section alt">
-        <div class="container">
-          <div class="section-head row">
-            <div>
-              <span class="eyebrow">Galeri</span>
-              <h2>Dokumentasi Kegiatan</h2>
-            </div>
-            <a class="more" href="/pages/galeri.html">Semua foto</a>
-          </div>
-          <div class="gal-grid" data-render="galgrid"></div>
-        </div>
-      </section>
+    <section class="section"><div class="container split">
+      <div class="media photo"><span class="ph" data-icon="school" data-size="48"></span><img src="/assets/images/sambutan.jpg" alt="Gedung SDN Bandarharjo 02" data-opt onerror="this.remove()"></div>
+      <div>
+        <h2>Sambutan kepala sekolah</h2>
+        <p style="margin-bottom:1rem">Assalamu'alaikum Wr. Wb. Selamat datang di website resmi SDN Bandarharjo 02. Melalui website ini kami berharap informasi sekolah dapat diakses dengan mudah oleh orang tua, siswa, dan masyarakat.</p>
+        <p>Bersama, kita wujudkan lingkungan belajar yang aman, menyenangkan, dan berkarakter.</p>
+        <div class="signature"><b data-site="kepsek"></b><span>Kepala SDN Bandarharjo 02</span></div>
+      </div>
+    </div></section>
 
-      <section class="section">
-        <div class="container">
-          <div class="section-head row">
-            <div>
-              <span class="eyebrow">Pengumuman</span>
-              <h2>Informasi Penting</h2>
-            </div>
-            <a class="more" href="/pages/pengumuman.html">Semua pengumuman</a>
-          </div>
-          <div data-render="pengumuman" data-limit="3"></div>
-        </div>
-      </section>
+    <section class="section alt"><div class="container">
+      <div class="section-head"><h2>Lingkungan belajar yang mendukung setiap siswa</h2><p>Tiga hal yang kami jaga setiap hari di sekolah.</p></div>
+      <div class="features">
+        <div class="feature"><div class="icon" data-icon="book" data-size="24"></div><h3>Pembelajaran aktif</h3><p>Metode belajar kreatif dan menyenangkan sesuai kurikulum yang berlaku.</p></div>
+        <div class="feature"><div class="icon" data-icon="leaf" data-size="24"></div><h3>Pendidikan karakter</h3><p>Pembiasaan sikap jujur, disiplin, santun, dan peduli lingkungan setiap hari.</p></div>
+        <div class="feature"><div class="icon" data-icon="trophy" data-size="24"></div><h3>Prestasi dan ekstrakurikuler</h3><p>Wadah bakat siswa di bidang akademik, seni, dan olahraga.</p></div>
+      </div>
+    </div></section>
 
-      <section class="section" style="padding-top: 0">
-        <div class="container">
-          <div class="cta-band reveal">
-            <div>
-              <h2>Ada pertanyaan atau masukan?</h2>
-              <p>Sampaikan melalui kotak pengaduan, kami siap mendengar.</p>
-            </div>
-            <a class="btn btn-primary" href="/pages/kontak.html#pengaduan"
-              >Sampaikan Pengaduan</a
-            >
-          </div>
-        </div>
-      </section>
-    </main>
-    <footer id="site-footer"></footer>
-    <script type="module" src="/assets/js/main.js"></script>
-    <script>
-      setTimeout(function () {
-        var p = document.getElementById("preloader");
-        if (p) p.remove();
-      }, 4000);
-    </script>
-  </body>
+    <section class="section"><div class="container"><div class="quiz-promo">
+      <span class="qp-bit" data-art="star" data-size="46" style="top:14%;right:34%"></span><span class="qp-bit" data-art="rocket" data-size="46" style="bottom:12%;right:27%;animation-delay:-1.4s"></span>
+      <div><h2>Kuis Cerdas: asah otakmu bersama Pak Hoot</h2>
+        <p>Soal berhitung, pola, dan logika yang menyesuaikan kemampuanmu secara otomatis. Kumpulkan bintang di setiap ronde!</p>
+        <a class="btn btn-primary" href="/pages/kuis.html">Ayo main sekarang</a></div>
+      <div class="qp-owl" data-art="owl" data-size="200"></div>
+    </div></div></section>
+
+    <section class="section alt"><div class="container">
+      <div class="section-head row"><div><h2>Kabar dari sekolah</h2></div><a class="link-arrow" href="/pages/pengumuman.html">Semua pengumuman <span data-icon="arrow" data-size="18"></span></a></div>
+      <div class="grid grid-3" data-render="berita"></div>
+    </div></section>
+
+    <section class="section"><div class="container">
+      <div class="section-head row"><div><h2>Momen di sekolah</h2></div><a class="link-arrow" href="/pages/galeri.html">Lihat galeri <span data-icon="arrow" data-size="18"></span></a></div>
+      <div class="mosaic" data-render="strip"></div>
+    </div></section>
+
+    <section class="section alt"><div class="container">
+      <div class="section-head"><h2>Informasi penting</h2></div>
+      <div data-render="pengumuman" data-limit="3"></div>
+      <a class="btn btn-navy" href="/pages/pengumuman.html" style="margin-top:.8rem">Semua pengumuman</a>
+    </div></section>
+
+    <section class="section"><div class="container"><div class="cta-band">
+      <div><h2>Ada pertanyaan atau masukan?</h2><p>Sampaikan lewat kotak pengaduan, kami siap mendengar.</p></div>
+      <a class="btn btn-primary" href="/pages/kontak.html#pengaduan">Sampaikan pengaduan</a>
+    </div></div></section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script type="module" src="/assets/js/main.js"></script>
+</body>
 </html>
