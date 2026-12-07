@@ -117,7 +117,33 @@ function sendJson(res, status, obj, extraHeaders = {}) {
   res.end(JSON.stringify(obj));
 }
 
+/** Tolak permintaan lintas-situs (Origin harus sama dengan Host). */
+function sameOrigin(req) {
+  const o = req.headers.origin;
+  if (!o) return true;
+  try { return new URL(o).host === req.headers.host; } catch { return false; }
+}
+
+/** Pastikan admin sudah login. Jika tidak, kirim 401 dan kembalikan null. */
+function requireAdmin(req, res) {
+  const session = readSession(req);
+  if (!session) { sendJson(res, 401, { ok: false, message: 'Sesi berakhir. Silakan login lagi.' }); return null; }
+  return session;
+}
+
+/** Baca isi mentah (untuk unggah foto). Maks 4 MB. */
+function readRaw(req, max = 4 * 1024 * 1024) {
+  if (Buffer.isBuffer(req.body)) return Promise.resolve(req.body.length <= max ? req.body : null);
+  return new Promise((resolve) => {
+    const chunks = []; let size = 0;
+    req.on('data', (c) => { size += c.length; if (size > max) { resolve(null); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', () => resolve(null));
+  });
+}
+
 module.exports = {
+  sameOrigin, requireAdmin, readRaw,
   ADMIN_EMAIL, SESSION_SECONDS, secret, checkCredentials, createToken, readSession,
   sessionCookie, clearCookie, isLocked, recordFail, clearFails, readBody, sendJson,
 };

@@ -2,6 +2,8 @@
 import { SITE, TAUTAN } from './data/content.js';
 import { icon } from './icons.js';
 
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 const NAV = [
   { key: 'home', label: 'Beranda', href: '/' },
   { key: 'profil', label: 'Profil', href: '/pages/profil.html' },
@@ -18,19 +20,19 @@ export function renderChrome() {
   const page = document.body.dataset.page;
   const links = NAV.map((n) => n.sub
     ? `<li class="nav-item"><a href="#" class="nav-link has-sub" aria-haspopup="true">${n.label}</a>
-        <div class="dropdown">${n.sub.map((s) => `<a href="${s.href}" target="_blank" rel="noopener">${s.label}</a>`).join('')}</div></li>`
+        <div class="dropdown">${n.sub.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')}</div></li>`
     : `<li class="nav-item"><a href="${n.href}" class="nav-link ${n.cta ? 'nav-cta' : ''} ${n.key === page ? 'active' : ''}">${n.label}</a></li>`
   ).join('');
 
   document.getElementById('site-header').innerHTML = `
     <div class="topbar"><div class="container">
-      <div class="topbar-info"><a href="mailto:${SITE.email}">${icon('mail', 15)} ${SITE.email}</a><a href="tel:${SITE.phone}">${icon('phone', 15)} ${SITE.phone}</a></div>
+      <div class="topbar-info"><a href="mailto:${esc(SITE.email)}">${icon('mail', 15)} ${esc(SITE.email)}</a><a href="tel:${esc(SITE.phone)}">${icon('phone', 15)} ${esc(SITE.phone)}</a></div>
       <div class="topbar-info"><a href="/pages/kontak.html#pengaduan">Kotak pengaduan &amp; umpan balik</a><a href="/pages/login.html" rel="nofollow"><b>Login</b></a></div>
     </div></div>
     <header id="main-header"><nav class="container nav-container" aria-label="Navigasi utama">
-      <a href="/" class="logo" aria-label="Beranda ${SITE.name}">
-        <img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo ${SITE.name}">
-        <span class="logo-text">${SITE.name}<small>KOTA SEMARANG</small></span>
+      <a href="/" class="logo" aria-label="Beranda ${esc(SITE.name)}">
+        <img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo ${esc(SITE.name)}">
+        <span class="logo-text">${esc(SITE.name)}<small>KOTA SEMARANG</small></span>
       </a>
       <button class="nav-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
       <ul class="nav-menu">${links}</ul>
@@ -40,21 +42,21 @@ export function renderChrome() {
   document.getElementById('site-footer').innerHTML = `
     <div class="container footer-grid">
       <div class="footer-brand">
-        <img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo ${SITE.name}">
-        <h4>${SITE.name}</h4><p>${SITE.address}</p>
+        <img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo ${esc(SITE.name)}">
+        <h4>${esc(SITE.name)}</h4><p>${esc(SITE.address)}</p>
         <div class="socials">
-          <a href="${s.facebook}" aria-label="Facebook">${icon('facebook', 18)}</a><a href="${s.twitter}" aria-label="X">${icon('x', 16)}</a>
-          <a href="${s.youtube}" aria-label="YouTube">${icon('youtube', 18)}</a><a href="${s.instagram}" aria-label="Instagram">${icon('instagram', 18)}</a>
+          <a href="${esc(s.facebook)}" aria-label="Facebook">${icon('facebook', 18)}</a><a href="${esc(s.twitter)}" aria-label="X">${icon('x', 16)}</a>
+          <a href="${esc(s.youtube)}" aria-label="YouTube">${icon('youtube', 18)}</a><a href="${esc(s.instagram)}" aria-label="Instagram">${icon('instagram', 18)}</a>
         </div>
       </div>
       <div><h4>Menu</h4><ul class="footer-links">
         ${NAV.filter((n) => n.href).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join('')}
       </ul></div>
       <div><h4>Hubungi kami</h4><ul class="footer-links">
-        <li>${icon('mail', 16)}<a href="mailto:${SITE.email}">${SITE.email}</a></li>
-        <li>${icon('phone', 16)}<a href="tel:${SITE.phone}">${SITE.phone}</a></li>
+        <li>${icon('mail', 16)}<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></li>
+        <li>${icon('phone', 16)}<a href="tel:${esc(SITE.phone)}">${esc(SITE.phone)}</a></li>
         <li>${icon('send', 16)}<a href="/pages/kontak.html#pengaduan">Kotak pengaduan</a></li>
       </ul></div>
     </div>
-    <div class="copyright">© ${new Date().getFullYear()} ${SITE.name}, ${SITE.city}. Seluruh hak cipta dilindungi.</div>`;
+    <div class="copyright">© ${new Date().getFullYear()} ${esc(SITE.name)}, ${esc(SITE.city)}. Seluruh hak cipta dilindungi.</div>`;
 }

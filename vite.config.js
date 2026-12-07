@@ -12,11 +12,24 @@ const adminApiDev = () => ({
     const routes = {
       '/api/login': './api/login.js',
       '/api/logout': './api/logout.js',
+      '/api/content': './api/content.js',
+      '/api/admin-content': './api/admin-content.js',
+      '/api/upload': './api/upload.js',
       '/admin': './api/admin.js',
     };
     server.middlewares.use((req, res, next) => {
-      const path = (req.url || '').split('?')[0].replace(/\/$/, '');
-      const file = routes[path];
+      const url = new URL(req.url || '/', 'http://localhost');
+      const path = url.pathname.replace(/\/$/, '');
+      // berkas panel admin: /admin/app.js -> /api/admin?file=app.js
+      if (path.startsWith('/admin/')) req.url = `/api/admin?file=${encodeURIComponent(path.slice(7))}`;
+      // foto hasil unggah saat mode lokal
+      if (path.startsWith('/uploads/')) {
+        const buf = require('./api/_lib/store.js').localUpload(path.slice(9));
+        if (!buf) { res.statusCode = 404; return res.end(); }
+        res.setHeader('Content-Type', { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[path.split('.').pop()] || 'application/octet-stream');
+        return res.end(buf);
+      }
+      const file = path.startsWith('/admin/') ? routes['/admin'] : routes[path];
       if (!file) return next();
       Promise.resolve(require(file)(req, res)).catch((err) => {
         console.error(err);
@@ -32,6 +45,7 @@ export default defineConfig({
   root: '.',
   plugins: [adminApiDev()],
   build: {
+    target: 'es2022', // dibutuhkan untuk top-level await di main.js
     outDir: 'dist',
     emptyOutDir: true,
     rollupOptions: {

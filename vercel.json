@@ -5,6 +5,11 @@
   "framework": null,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/admin", "destination": "/api/admin" }
-  ]
+    { "source": "/admin", "destination": "/api/admin" },
+    { "source": "/admin/:file", "destination": "/api/admin?file=:file" }
+  ],
+  "functions": {
+    "api/admin.js": { "includeFiles": "api/_admin/**" },
+    "api/admin-content.js": { "includeFiles": "assets/js/data/content.js" }
+  }
 }

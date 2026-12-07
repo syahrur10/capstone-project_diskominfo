@@ -82,3 +82,21 @@ export const KURIKULUM = [ // CONTOH
   { m: 'Seni & Budaya', k: 'Kelas 1–6' },
   { m: 'Bahasa Inggris / Muatan Lokal', k: 'Kelas 3–6' },
 ];
+
+/**
+ * Data hasil edit dari Panel Admin (disimpan di server, diambil lewat /api/content).
+ * Jika gagal / belum ada perubahan, website tetap memakai data bawaan di atas.
+ */
+export async function loadLive() {
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 2500);
+    const res = await fetch('/api/content', { signal: ctl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const live = await res.json();
+    if (live.SITE) { const { social, ...rest } = live.SITE; Object.assign(SITE, rest); if (social) Object.assign(SITE.social, social); }
+    const lists = { STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, SLIDER, KURIKULUM, TAUTAN };
+    for (const [k, arr] of Object.entries(lists)) if (Array.isArray(live[k])) arr.splice(0, arr.length, ...live[k]);
+  } catch { /* pakai data bawaan */ }
+}
