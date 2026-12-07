@@ -25,7 +25,7 @@ export function renderChrome() {
   document.getElementById('site-header').innerHTML = `
     <div class="topbar"><div class="container">
       <div class="topbar-info"><a href="mailto:${SITE.email}">${icon('mail', 15)} ${SITE.email}</a><a href="tel:${SITE.phone}">${icon('phone', 15)} ${SITE.phone}</a></div>
-      <a href="/pages/kontak.html#pengaduan">Kotak pengaduan &amp; umpan balik</a>
+      <div class="topbar-info"><a href="/pages/kontak.html#pengaduan">Kotak pengaduan &amp; umpan balik</a><a href="/pages/login.html" rel="nofollow"><b>Login</b></a></div>
     </div></div>
     <header id="main-header"><nav class="container nav-container" aria-label="Navigasi utama">
       <a href="/" class="logo" aria-label="Beranda ${SITE.name}">

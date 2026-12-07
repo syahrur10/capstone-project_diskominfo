@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Login Admin | SDN Bandarharjo 02 Semarang</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/login.css">
+</head>
+<body class="login-body">
+  <main class="login-wrap">
+    <div class="login-card">
+      <img class="login-logo" src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo SDN Bandarharjo 02">
+      <h1>Login Admin</h1>
+      <p class="login-sub">Khusus pengelola website SDN Bandarharjo 02.</p>
+      <form id="login-form" novalidate>
+        <label>Email
+          <input type="email" name="email" autocomplete="username" required placeholder="nama@email.com" autofocus>
+        </label>
+        <label>Kata sandi
+          <span class="pw">
+            <input type="password" name="password" autocomplete="current-password" required placeholder="Kata sandi">
+            <button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi">Lihat</button>
+          </span>
+        </label>
+        <p id="login-status" class="login-status" role="alert" aria-live="polite"></p>
+        <button class="btn btn-navy login-btn" type="submit">Masuk</button>
+      </form>
+      <a class="login-back" href="/">&larr; Kembali ke beranda</a>
+    </div>
+  </main>
+  <script type="module" src="/assets/js/login.js"></script>
+</body>
+</html>
