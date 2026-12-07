@@ -5,16 +5,22 @@
 <title>Panel Admin | SDN Bandarharjo 02 Semarang</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/admin/app.css">
-</head><body>
-<header class="top">
-  <div class="brand"><img src="/assets/images/logo-sdn-bandarharjo-02.png" alt=""><div><b>Panel Admin</b><small>SDN BANDARHARJO 02</small></div></div>
-  <div class="top-actions"><span class="who">{{EMAIL}}</span><a class="btn ghost" href="/" target="_blank" rel="noopener">Lihat website</a><button class="btn" id="logout" type="button">Keluar</button></div>
-</header>
-<div class="layout">
-  <nav id="nav" aria-label="Menu admin"></nav>
-  <main id="main"><p class="loading">Memuat…</p></main>
-</div>
-<dialog id="dlg"><form id="dlg-form" method="dialog"></form></dialog>
+</head><body data-page="admin" class="adm">
+<div class="topbar"><div class="container">
+  <div class="topbar-info"><span class="who">Masuk sebagai <b>{{EMAIL}}</b></span></div>
+  <div class="topbar-info"><a href="/" target="_blank" rel="noopener">Lihat website</a><a href="#" id="logout"><b>Keluar</b></a></div>
+</div></div>
+<header id="main-header"><nav class="container nav-container" aria-label="Menu admin">
+  <a href="#slider" class="logo" aria-label="Panel Admin">
+    <img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo SDN Bandarharjo 02">
+    <span class="logo-text">Panel Admin<small>SDN BANDARHARJO 02</small></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <ul class="nav-menu" id="nav"></ul>
+</nav></header>
+<main id="main"><p class="loading">Memuat…</p></main>
+<footer id="site-footer"></footer>
+<dialog id="dlg"><form id="dlg-form" class="form" method="dialog"></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/admin/app.js"></script>
 </body></html>

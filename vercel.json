@@ -9,7 +9,7 @@
     { "source": "/admin/:file", "destination": "/api/admin?file=:file" }
   ],
   "functions": {
-    "api/admin.js": { "includeFiles": "api/_admin/**" },
+    "api/admin.js": { "includeFiles": "{api/_admin/**,assets/css/*.css,assets/js/icons.js}" },
     "api/admin-content.js": { "includeFiles": "assets/js/data/content.js" }
   }
 }

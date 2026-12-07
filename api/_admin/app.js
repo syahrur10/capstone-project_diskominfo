@@ -7,7 +7,8 @@
   const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((a, k) => (a[k] = a[k] || {}), o)[last] = v; };
 
-  let state = null, mode = null, current = 'slider';
+  let state = null, mode = null, current = location.hash.slice(1) || 'slider', icon = () => '', catFilter = 'Semua';
+  const fmt = (d) => (d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
   /* ---------- Definisi bagian ---------- */
   const SECTIONS = [
@@ -122,10 +123,10 @@
     if (f.t === 'image') {
       const folder = f.folder || sec.folder || 'situs';
       return `<div class="imgf" data-folder="${esc(folder)}" data-sec="${esc(folder)}"><span class="lbl">${label}</span>
-        <div class="imgprev">${val ? `<img src="${esc(imgSrc(val, sec.folder))}" alt="" onerror="this.remove()">` : 'Belum ada foto'}</div>
+        <div class="imgprev">${val ? `<img src="${esc(imgSrc(val, sec.folder))}" alt="" onerror="this.replaceWith('Foto belum tersedia')">` : 'Belum ada foto'}</div>
         <input type="hidden" name="${name}" value="${esc(val)}">
-        <div class="row"><label class="btn ghost sm" style="display:inline-flex">Pilih foto<input type="file" accept="image/*" hidden></label>
-        <button type="button" class="btn danger sm rm">Hapus foto</button></div><small class="st"></small></div>`;
+        <div class="row"><label class="btn btn-line sm" style="display:inline-flex">Pilih foto<input type="file" accept="image/*" hidden></label>
+        <button type="button" class="btn btn-danger sm rm">Hapus foto</button></div><small class="st"></small></div>`;
     }
     const type = f.t === 'date' ? 'date' : f.t === 'url' ? 'text' : 'text';
     return `<label>${label}<input type="${type}" name="${name}" value="${esc(val)}" ${f.ph ? `placeholder="${esc(f.ph)}"` : ''} ${f.list ? `list="${f.list}"` : ''} ${f.req ? 'required' : ''}></label>`;
@@ -133,7 +134,7 @@
   function bindImages(form, sec) {
     form.querySelectorAll('.imgf').forEach((box) => {
       const hidden = $('input[type=hidden]', box), st = $('.st', box), prev = $('.imgprev', box);
-      const show = (v) => { prev.innerHTML = v ? `<img src="${esc(imgSrc(v, sec.folder))}" alt="" onerror="this.remove()">` : 'Belum ada foto'; };
+      const show = (v) => { prev.innerHTML = v ? `<img src="${esc(imgSrc(v, sec.folder))}" alt="" onerror="this.replaceWith('Foto belum tersedia')">` : 'Belum ada foto'; };
       $('input[type=file]', box).addEventListener('change', async (e) => {
         const file = e.target.files[0]; if (!file) return;
         st.textContent = 'Mengunggah foto…';
@@ -155,35 +156,78 @@
     return out;
   }
 
-  /* ---------- Tampilan ---------- */
+  /* ---------- Tampilan (markup sama persis dengan website) ---------- */
+  const NAVLABEL = { slider: 'Slider', sekolah: 'Info Sekolah', galeri: 'Galeri', berita: 'Berita', pengumuman: 'Pengumuman', lomba: 'Lomba', statistik: 'Statistik', kurikulum: 'Pelajaran', tautan: 'Tautan' };
   function renderNav() {
-    $('#nav').innerHTML = SECTIONS.map((s) => `<button type="button" data-id="${s.id}" class="${s.id === current ? 'on' : ''}">${esc(s.label)}</button>`).join('');
+    $('#nav').innerHTML = SECTIONS.map((s) => `<li class="nav-item"><button type="button" data-id="${s.id}" class="nav-link ${s.id === current ? 'active' : ''}">${esc(NAVLABEL[s.id] || s.label)}</button></li>`).join('');
+  }
+  function renderFooter() {
+    const S = state.SITE || {};
+    $('#site-footer').innerHTML = `<div class="container footer-grid">
+      <div class="footer-brand"><img src="/assets/images/logo-sdn-bandarharjo-02.png" alt=""><h4>${esc(S.name)}</h4><p>${esc(S.address)}</p></div>
+      <div><h4>Menu admin</h4><ul class="footer-links">${SECTIONS.map((x) => `<li><a href="#${x.id}" data-nav="${x.id}">${esc(x.label)}</a></li>`).join('')}</ul></div>
+      <div><h4>Bantuan</h4><ul class="footer-links"><li>${icon('mail', 16)}<a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li><li>${icon('phone', 16)}<a href="tel:${esc(S.phone)}">${esc(S.phone)}</a></li><li>${icon('arrow', 16)}<a href="/" target="_blank" rel="noopener">Lihat website</a></li></ul></div>
+    </div>
+    <div class="copyright">© ${new Date().getFullYear()} ${esc(S.name)}, ${esc(S.city)}. Panel Admin.</div>`;
   }
   function banner() {
     if (mode === null) return `<div class="banner err"><b>Penyimpanan belum aktif.</b> Perubahan belum bisa disimpan. Di Vercel: Storage → Create → Blob (pilih <b>Public</b>) → hubungkan ke proyek ini, lalu Redeploy.</div>`;
     if (mode === 'local') return `<div class="banner info">Mode lokal (komputer sendiri): data disimpan di folder <code>.data</code>.</div>`;
     return '';
   }
+  const tools = (i, sec, it) => `<div class="tools" data-i="${i}"><button class="btn btn-line sm" data-act="up" title="Naik" type="button">▲</button><button class="btn btn-line sm" data-act="down" title="Turun" type="button">▼</button>`
+    + `<button class="btn btn-line sm" data-act="edit" type="button">Edit</button>${sec.noDelete && sec.noDelete(it) ? '' : '<button class="btn btn-danger sm" data-act="del" type="button">Hapus</button>'}</div>`;
+  const ph = (n = 38) => `<span class="ph">${icon('image', n)}</span>`;
+  const pic = (v, alt, folder) => (v ? `<img src="${esc(imgSrc(v, folder))}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">` : '');
+
+  const VIEWS = {
+    SLIDER: (items, sec) => `<div class="grid grid-3">${items.map((it, i) => `<article class="card ${it.aktif === false ? 'off' : ''}"><div class="media card-media flyer">${ph()}${pic(it.img, it.alt, sec.folder)}</div>
+      <div class="card-body"><div class="card-meta"><span class="tag">${it.type === 'default' ? 'Slide utama' : 'Flyer'}</span>${it.mulai || it.selesai ? `<span class="date">${esc(fmt(it.mulai) || '…')} – ${esc(fmt(it.selesai) || '…')}</span>` : ''}</div><h3>${esc(sec.title(it))}</h3><p>${esc(sec.sub(it))}</p></div>${tools(i, sec, it)}</article>`).join('')}</div>`,
+    CARDS: (items, sec) => `<div class="grid grid-3">${items.map((c, i) => `<article class="card"><div class="media card-media">${ph()}${pic(c.img, c.title, sec.folder)}</div>
+      <div class="card-body"><div class="card-meta"><span class="tag">${esc(c.tag)}</span>${c.date ? `<span class="date">${esc(fmt(c.date))}</span>` : ''}</div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>${tools(i, sec, c)}</article>`).join('')}</div>`,
+    PENGUMUMAN: (items, sec) => items.map((p, i) => { const d = new Date(p.date);
+      return `<div class="notice"><div class="notice-date"><b>${isNaN(d) ? '–' : d.getDate()}</b><small>${isNaN(d) ? '' : d.toLocaleDateString('id-ID', { month: 'short' })}</small></div><div class="notice-main"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${tools(i, sec, p)}</div></div>`; }).join(''),
+    GALERI: (items, sec) => {
+      const cats = ['Semua', ...new Set(items.map((g) => g.cat))];
+      if (!cats.includes(catFilter)) catFilter = 'Semua';
+      return `<div class="filters">${cats.map((c) => `<button type="button" class="chip ${c === catFilter ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+        <div class="gallery">${items.map((g, i) => (catFilter === 'Semua' || g.cat === catFilter) ? `<figure class="media">${ph()}${pic(g.img, g.title, sec.folder)}<figcaption>${esc(g.title)}</figcaption>${tools(i, sec, g)}</figure>` : '').join('')}</div>`;
+    },
+    STATS: (items, sec) => `<div class="stats adm-stats">${items.map((s, i) => `<div class="stat"><strong>${esc(s.n)}${esc(s.s || '')}</strong><span>${esc(s.l)}</span>${tools(i, sec, s)}</div>`).join('')}</div>`,
+    TABLE: (items, sec, heads, cells) => `<div class="table-wrap"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}<th>Aksi</th></tr></thead>
+      <tbody>${items.map((it, i) => `<tr>${cells(it).map((c) => `<td>${esc(c)}</td>`).join('')}<td class="act">${tools(i, sec, it)}</td></tr>`).join('')}</tbody></table></div>`,
+  };
+  function list(sec, items) {
+    if (sec.key === 'SLIDER') return VIEWS.SLIDER(items, sec);
+    if (sec.key === 'BERITA' || sec.key === 'LOMBA') return VIEWS.CARDS(items, sec);
+    if (sec.key === 'PENGUMUMAN') return VIEWS.PENGUMUMAN(items, sec);
+    if (sec.key === 'GALERI') return VIEWS.GALERI(items, sec);
+    if (sec.key === 'STATS') return VIEWS.STATS(items, sec);
+    if (sec.key === 'KURIKULUM') return VIEWS.TABLE(items, sec, ['Mata Pelajaran', 'Kelas'], (x) => [x.m, x.k]);
+    return VIEWS.TABLE(items, sec, ['Nama tautan', 'Alamat'], (x) => [x.label, x.href]);
+  }
   function render() {
-    renderNav();
-    const sec = SECTIONS.find((s) => s.id === current);
-    const head = `${banner()}<h1>${esc(sec.label)}</h1><p class="desc">${esc(sec.desc)}</p>`;
-    if (sec.kind === 'form') return renderForm(sec, head);
+    renderNav(); renderFooter();
+    const sec = SECTIONS.find((s) => s.id === current) || SECTIONS[0];
+    const hero = `<section class="page-hero"><div class="hero-bg"></div><div class="hero-overlay"></div><div class="container">
+      <div class="crumbs"><a href="/" target="_blank" rel="noopener">Beranda</a> / Panel Admin / ${esc(sec.label)}</div><h1>${esc(sec.label)}</h1><p>${esc(sec.desc)}</p></div></section>`;
+    const body = sec.kind === 'form' ? formBody(sec) : listBody(sec);
+    $('#main').innerHTML = `${hero}<section class="section"><div class="container">${banner()}${body}</div></section>`;
+    if (sec.kind === 'form') bindSiteForm(sec);
+  }
+  function listBody(sec) {
     const items = state[sec.key] || [];
     const cats = sec.key === 'GALERI' ? `<datalist id="cats">${[...new Set(items.map((i) => i.cat))].map((c) => `<option value="${esc(c)}">`).join('')}</datalist>` : '';
-    const hasImg = sec.fields.some((f) => f.t === 'image');
-    $('#main').innerHTML = `${head}${cats}<div class="bar"><button class="btn gold" data-act="add">+ Tambah ${esc(sec.noun)}</button>${sec.bulk ? '<button class="btn" data-act="bulk">Unggah banyak foto</button>' : ''}</div>
-      ${items.length ? `<div class="cards">${items.map((it, i) => `<div class="card ${it.aktif === false ? 'off' : ''}">
-        ${hasImg ? `<div class="thumb">${it.img ? `<img src="${esc(imgSrc(it.img, sec.folder))}" alt="" loading="lazy" onerror="this.replaceWith('Foto belum tersedia')">` : 'Tanpa foto'}</div>` : ''}
-        <div class="body"><b>${esc(sec.title(it))}</b><small>${esc(sec.sub(it) || '')}</small></div>
-        <div class="tools" data-i="${i}"><button class="btn ghost sm" data-act="up" title="Naik">▲</button><button class="btn ghost sm" data-act="down" title="Turun">▼</button>
-        <button class="btn ghost sm" data-act="edit">Edit</button>${sec.noDelete && sec.noDelete(it) ? '' : '<button class="btn danger sm" data-act="del">Hapus</button>'}</div></div>`).join('')}</div>`
-      : `<div class="empty">Belum ada data. Klik "+ Tambah ${esc(sec.noun)}".</div>`}`;
+    return `${cats}<div class="adm-bar"><button class="btn btn-gold" data-act="add" type="button">+ Tambah ${esc(sec.noun)}</button>${sec.bulk ? '<button class="btn btn-navy" data-act="bulk" type="button">Unggah banyak foto</button>' : ''}</div>
+      ${items.length ? list(sec, items) : `<p class="empty">Belum ada data. Klik "+ Tambah ${esc(sec.noun)}".</p>`}`;
   }
-  function renderForm(sec, head) {
+  function formBody(sec) {
     const data = state[sec.key] || {};
-    $('#main').innerHTML = `${head}<form class="panel" id="site-form"><div class="fields">${sec.fields.map((f) => fieldHtml(f, getPath(data, f.n), sec)).join('')}</div>
-      <div class="row" style="margin-top:1.2rem"><button class="btn gold" type="submit">Simpan perubahan</button></div></form>`;
+    return `<form class="form adm-form" id="site-form"><div class="fields">${sec.fields.map((f) => fieldHtml(f, getPath(data, f.n), sec)).join('')}</div>
+      <div class="row"><button class="btn btn-gold" type="submit">Simpan perubahan</button></div></form>`;
+  }
+  function bindSiteForm(sec) {
+    const data = state[sec.key] || {};
     const form = $('#site-form'); bindImages(form, sec);
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); const b = $('button[type=submit]', form); b.disabled = true;
@@ -199,7 +243,7 @@
     const item = isNew ? sec.make() : { ...items[index] };
     const dlg = $('#dlg'), form = $('#dlg-form');
     form.innerHTML = `<h2>${isNew ? 'Tambah' : 'Edit'} ${esc(sec.noun)}</h2><div class="fields">${sec.fields.map((f) => fieldHtml(f, item[f.n], sec)).join('')}</div>
-      <div class="dlg-actions"><button type="button" class="btn ghost" id="cancel">Batal</button><button type="submit" class="btn gold">Simpan</button></div>`;
+      <div class="dlg-actions"><button type="button" class="btn btn-line" id="cancel">Batal</button><button type="submit" class="btn btn-gold">Simpan</button></div>`;
     bindImages(form, sec);
     $('#cancel').onclick = () => dlg.close();
     form.onsubmit = async (e) => {
@@ -220,7 +264,7 @@
     form.innerHTML = `<h2>Unggah banyak foto</h2><div class="fields">
       <label>Kategori untuk semua foto<input type="text" name="cat" value="${esc(cats[0] || 'Kegiatan')}" list="cats2" required><datalist id="cats2">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
       <label>Pilih foto (boleh banyak, maks 20)<input type="file" name="files" accept="image/*" multiple required></label><small class="st" id="bulk-st"></small></div>
-      <div class="dlg-actions"><button type="button" class="btn ghost" id="cancel">Batal</button><button type="submit" class="btn gold">Unggah</button></div>`;
+      <div class="dlg-actions"><button type="button" class="btn btn-line" id="cancel">Batal</button><button type="submit" class="btn btn-gold">Unggah</button></div>`;
     $('#cancel').onclick = () => dlg.close();
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -244,22 +288,26 @@
   }
 
   /* ---------- Aksi ---------- */
-  $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { current = b.dataset.id; render(); } });
+  const go = (id) => { current = id; catFilter = 'Semua'; history.replaceState(null, '', `#${id}`); $('.nav-menu').classList.remove('open'); $('.nav-toggle').classList.remove('open'); render(); scrollTo({ top: 0 }); };
+  $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) go(b.dataset.id); });
+  $('#site-footer').addEventListener('click', (e) => { const a = e.target.closest('a[data-nav]'); if (a) { e.preventDefault(); go(a.dataset.nav); } });
+  $('.nav-toggle').addEventListener('click', () => { const o = $('.nav-menu').classList.toggle('open'); $('.nav-toggle').classList.toggle('open', o); $('.nav-toggle').setAttribute('aria-expanded', o); });
   $('#main').addEventListener('click', async (e) => {
+    const chip = e.target.closest('.chip[data-cat]'); if (chip) { catFilter = chip.dataset.cat; return render(); }
     const btn = e.target.closest('[data-act]'); if (!btn) return;
     const sec = SECTIONS.find((s) => s.id === current), act = btn.dataset.act;
     if (act === 'add') return openForm(sec, null);
     if (act === 'bulk') return openBulk(sec);
-    const i = Number(btn.parentElement.dataset.i), items = [...(state[sec.key] || [])];
+    const i = Number(btn.closest('[data-i]').dataset.i), items = [...(state[sec.key] || [])];
     if (act === 'edit') return openForm(sec, i);
     if (act === 'del') { if (!confirm(`Hapus "${sec.title(items[i])}"? Tindakan ini tidak bisa dibatalkan.`)) return; items.splice(i, 1); }
     if (act === 'up' || act === 'down') { const j = act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= items.length) return; [items[i], items[j]] = [items[j], items[i]]; }
     try { await save(sec.key, items); toast('Tersimpan. Website sudah diperbarui.', 'ok'); render(); } catch (err) { toast(err.message, 'err'); }
   });
-  $('#logout').addEventListener('click', async () => { try { await fetch('/api/logout', { method: 'POST' }); } catch {} location.href = '/pages/login.html'; });
+  $('#logout').addEventListener('click', async (e) => { e.preventDefault(); try { await fetch('/api/logout', { method: 'POST' }); } catch {} location.href = '/pages/login.html'; });
 
   (async () => {
-    try { const out = await api('/api/admin-content'); state = out.effective; mode = out.mode; render(); }
+    try { try { icon = (await import('/admin/icons.js')).icon; } catch {} const out = await api('/api/admin-content'); state = out.effective; mode = out.mode; if (!SECTIONS.some((x) => x.id === current)) current = 'slider'; render(); }
     catch (err) { $('#main').innerHTML = `<div class="banner err">Gagal memuat data: ${esc(err.message)}</div>`; }
   })();
 })();
