@@ -40,7 +40,7 @@ const SCHEMA = {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
     for (const [k, x] of Object.entries(v).slice(0, 800)) {
       const key = text(k, 300); if (!key) continue;
-      if (Array.isArray(x)) out[key] = x.slice(0, 40).map((t) => text(t, 500)).filter(Boolean);
+      if (Array.isArray(x)) out[key] = x.slice(0, 40).map((t) => (t && typeof t === 'object' ? { i: icon(t.i), t: text(t.t, 100), p: text(t.p, 500) } : text(t, 500))).filter((t) => (typeof t === 'object' ? t.t : t));
       else if (typeof x === 'string') { const t = text(x, 3000); if (t) out[key] = t; }
     }
     return out;

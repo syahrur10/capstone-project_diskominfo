@@ -4,9 +4,8 @@ body.ed-on { padding-bottom: 84px; }
 .ed-item:hover { outline: 2px dashed var(--gold); outline-offset: -2px; }
 .ed-item[data-off] { opacity: .55; }
 .ed-item[data-off]::before { content: 'Belum tampil di website (disembunyikan / di luar jadwal)'; position: absolute; z-index: 22; left: 1rem; top: 1rem; background: var(--navy-deep); color: #fff; font-size: .74rem; font-weight: 700; padding: .25rem .65rem; border-radius: 6px; }
-.ed-tools { position: absolute; z-index: 25; top: .55rem; right: .55rem; display: flex; gap: .25rem; opacity: 0; transition: opacity .15s; }
-.ed-item:hover > .ed-tools, .ed-item:focus-within > .ed-tools { opacity: 1; }
-@media (hover: none) { .ed-tools { opacity: 1; } }
+.ed-tools { position: absolute; z-index: 25; top: .55rem; right: .55rem; display: flex; gap: .25rem; }
+
 .ed-tools button { font: inherit; font-weight: 700; font-size: .78rem; line-height: 1; padding: .42rem .6rem; border-radius: 7px; border: 1.5px solid #fff; background: var(--navy); color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(10, 27, 63, .35); }
 .ed-tools button:hover { background: var(--blue); }
 .ed-tools .ed-del { background: var(--red); }
@@ -76,3 +75,4 @@ li.ed-li { position: relative; padding-right: 4.5rem; }
 li.ed-li > .ed-tools { top: 50%; transform: translateY(-50%); right: 0; }
 li.ed-li:hover { outline-offset: 3px; }
 .ed-inline { margin-top: .6rem; }
+.feature.ed-item .ed-tools { top: .9rem; }

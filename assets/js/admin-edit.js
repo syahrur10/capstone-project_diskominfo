@@ -5,7 +5,7 @@
  * Keamanan: berkas ini publik, tetapi semua simpan/unggah diperiksa server (cookie sesi admin) lewat /api/admin-content.
  */
 import '../css/admin-edit.css';
-import { textEls, listEls, keyOf, listKey, norm } from './texts.js';
+import { textEls, listEls, cardGroups, cardKey, readCards, keyOf, listKey, norm } from './texts.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -307,8 +307,59 @@ function editLi(li, ul, isNew) {
     onCancel: () => { if (isNew) li.remove(); },
   });
 }
+/* ---------- Kartu statis (ikon + judul + keterangan): tambah / edit / hapus / geser ---------- */
+const ICONS = [['book', 'Buku'], ['leaf', 'Daun / lingkungan'], ['trophy', 'Piala'], ['target', 'Target'], ['flag', 'Bendera'], ['school', 'Sekolah'], ['library', 'Perpustakaan'], ['ball', 'Bola / olahraga'], ['music', 'Musik'], ['flask', 'Sains'], ['calendar', 'Kalender'], ['users', 'Orang'], ['shield', 'Perisai'], ['brain', 'Otak'], ['check', 'Centang'], ['pin', 'Lokasi']];
+async function saveCards(g, arr) {
+  const T = { ...(state.TEKS || {}) }, k = cardKey(Number(g.dataset.ci));
+  if (JSON.stringify(arr) === g.dataset.orig) delete T[k]; else T[k] = arr;
+  state.TEKS = T;
+  try { await save('TEKS', T, 'Kartu tersimpan.'); } catch (err) { toast(err.message, 'err'); }
+}
+function openCardForm(g, index) {
+  const cards = readCards(g), isNew = index === null, dlg = dlgEl();
+  const c = isNew ? { i: ICONS[0][0], t: '', p: '' } : cards[index];
+  const form = setForm(`<h2>${isNew ? 'Tambah' : 'Edit'} kartu</h2><div class="fields">
+    <label>Ikon<select name="i">${ICONS.map(([v, t]) => `<option value="${v}" ${v === c.i ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <label>Judul kartu<input type="text" name="t" value="${esc(c.t)}" required></label>
+    <label>Keterangan<textarea name="p" rows="4" required>${esc(c.p)}</textarea></label></div>
+    <div class="dlg-actions"><button type="button" class="btn btn-line" id="ed-cancel">Batal</button><button type="submit" class="btn btn-gold">Simpan</button></div>`);
+  $('#ed-cancel').onclick = () => dlg.close();
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const obj = { i: form.elements.i.value, t: form.elements.t.value.trim(), p: form.elements.p.value.trim() };
+    const next = [...cards]; if (isNew) next.push(obj); else next[index] = obj;
+    $('button[type=submit]', form).disabled = true; saveCards(g, next);
+  };
+  dlg.showModal();
+}
+function decorateCards() {
+  cardGroups().forEach((g) => {
+    [...g.children].forEach((card, i) => {
+      if (card.classList.contains('ed-done')) return;
+      card.classList.add('ed-done', 'ed-item');
+      card.insertAdjacentHTML('beforeend', toolsHtml({ noDelete: null }, {}, i));
+      $('.ed-tools', card).addEventListener('click', (e) => {
+        e.stopPropagation(); e.preventDefault();
+        const b = e.target.closest('button[data-a]'); if (!b) return;
+        const a = b.dataset.a, cards = readCards(g);
+        if (a === 'edit') return openCardForm(g, i);
+        if (a === 'del') { if (!confirm(`Hapus kartu "${cards[i].t}"?`)) return; cards.splice(i, 1); }
+        else { const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= cards.length) { toast(a === 'up' ? 'Sudah paling awal.' : 'Sudah paling akhir.'); return; } [cards[i], cards[j]] = [cards[j], cards[i]]; }
+        saveCards(g, cards);
+      });
+    });
+    if (!g.dataset.edAdd) {
+      g.dataset.edAdd = '1';
+      const bar = document.createElement('div'); bar.className = 'ed-add';
+      bar.innerHTML = '<button type="button" class="btn">+ Tambah kartu</button>';
+      bar.addEventListener('click', () => openCardForm(g, null));
+      g.after(bar);
+    }
+  });
+}
 function decorateTexts() {
-  textEls().forEach((el) => {
+  decorateCards();
+  textEls(true).forEach((el) => {
     if (el.classList.contains('ed-text')) return;
     el.classList.add('ed-text');
     el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); startEdit(el, { onCommit: (v) => commitText(el, v) }); });
@@ -423,7 +474,7 @@ function buildUi() {
     <dialog id="ed-dlg"><form id="ed-form" class="form" method="dialog"></form></dialog>
     <div id="ed-toast" role="status" aria-live="polite"></div>
     <div id="ed-bar" role="region" aria-label="Mode edit">
-      <b>Mode edit</b><span class="hint">Klik tulisan mana pun untuk mengubahnya (Enter = simpan, Esc = batal). Arahkan kursor ke kartu / foto untuk Edit / Hapus.</span>
+      <b>Mode edit</b><span class="hint">Klik tulisan mana pun untuk mengubahnya (Enter = simpan, Esc = batal). Tombol Edit / Hapus ada di tiap kartu dan foto.</span>
       ${mode === null ? '<span class="warn">Penyimpanan belum aktif: perubahan belum bisa disimpan</span>' : ''}
       <button type="button" class="btn btn-gold" data-b="site">Info sekolah</button>
       <button type="button" class="btn btn-gold" data-b="tautan">Menu Tautan</button>
