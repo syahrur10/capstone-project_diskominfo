@@ -34,6 +34,17 @@ const SCHEMA = {
   }), 30),
   KURIKULUM: (v) => arr(v, (x) => ({ m: text(x.m, 120), k: text(x.k, 40) }), 60),
   TAUTAN: (v) => arr(v, (x) => ({ label: text(x.label, 100), href: url(x.href) }), 30),
+  // Tulisan tetap di halaman: { "<halaman>|<teks asli>": "teks baru" atau ["poin", ...] }
+  TEKS: (v) => {
+    const out = {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+    for (const [k, x] of Object.entries(v).slice(0, 800)) {
+      const key = text(k, 300); if (!key) continue;
+      if (Array.isArray(x)) out[key] = x.slice(0, 40).map((t) => text(t, 500)).filter(Boolean);
+      else if (typeof x === 'string') { const t = text(x, 3000); if (t) out[key] = t; }
+    }
+    return out;
+  },
 };
 
 /** Bersihkan satu bagian konten. Mengembalikan null jika bentuknya tidak valid. */
@@ -51,7 +62,7 @@ function defaults() {
     const file = path.join(__dirname, '..', '..', 'assets', 'js', 'data', 'content.js');
     const code = fs.readFileSync(file, 'utf8').split(/export async function loadLive/)[0].replace(/^export const /gm, 'const ').replace(/^export \{[^}]*\};?/gm, '');
     // eslint-disable-next-line no-new-func
-    defaultsCache = new Function(`${code}\nreturn { SITE, STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, SLIDER, KURIKULUM, TAUTAN };`)();
+    defaultsCache = new Function(`${code}\nreturn { SITE, STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, SLIDER, KURIKULUM, TAUTAN, TEKS };`)();
   } catch (e) {
     console.error('Gagal membaca data bawaan:', e.message);
     defaultsCache = {};

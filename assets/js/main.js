@@ -1,4 +1,5 @@
 /** main.js — menu mobile, renderer data, galeri, form email. */
+import { applyTexts } from './texts.js';
 import { renderChrome } from './components.js';
 import { SITE, STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, KURIKULUM, SLIDER, loadLive, EDIT } from './data/content.js';
 import { icon } from './icons.js';
@@ -145,6 +146,8 @@ if (form) {
 }
 
 fx.observe();
+
+applyTexts(); // tulisan tetap yang diubah admin
 
 /* Mode edit admin (?edit=1): halaman yang sama, ditambah alat edit di tempat */
 if (EDIT) import('./admin-edit.js');

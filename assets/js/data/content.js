@@ -87,6 +87,9 @@ export const KURIKULUM = [ // CONTOH
   { m: 'Bahasa Inggris / Muatan Lokal', k: 'Kelas 3–6' },
 ];
 
+/** Tulisan tetap di halaman yang diubah admin (lihat assets/js/texts.js). Kosong = pakai tulisan asli. */
+export const TEKS = {};
+
 /**
  * Data hasil edit dari Panel Admin (disimpan di server, diambil lewat /api/content).
  * Jika gagal / belum ada perubahan, website tetap memakai data bawaan di atas.
@@ -108,6 +111,7 @@ export async function loadLive() {
       }
       clearTimeout(timer);
       if (live.SITE) { const { social, ...rest } = live.SITE; Object.assign(SITE, rest); if (social) Object.assign(SITE.social, social); }
+      if (live.TEKS && typeof live.TEKS === 'object') Object.assign(TEKS, live.TEKS);
       const lists = { STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, SLIDER, KURIKULUM, TAUTAN };
       for (const [k, arr] of Object.entries(lists)) if (Array.isArray(live[k])) arr.splice(0, arr.length, ...live[k]);
     } catch { /* pakai data bawaan */ }

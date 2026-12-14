@@ -66,3 +66,13 @@ td.ed-act .ed-tools button { box-shadow: none; }
 #ed-toast { position: fixed; left: 50%; bottom: 5.4rem; transform: translate(-50%, 30px); background: var(--navy-deep); color: #fff; padding: .75rem 1.3rem; border-radius: 10px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 10002; max-width: 92vw; }
 #ed-toast.show { opacity: 1; transform: translate(-50%, 0); } #ed-toast.err { background: var(--red); } #ed-toast.ok { background: var(--green); }
 .agenda-item.ed-item > .ed-tools { top: auto; bottom: .5rem; }
+
+/* edit tulisan langsung */
+.ed-text { cursor: text; }
+.ed-text:hover { outline: 2px dashed var(--gold); outline-offset: 3px; background: rgba(242, 176, 30, .1); border-radius: 4px; }
+.ed-text[contenteditable] { outline: 2px solid var(--blue); outline-offset: 3px; background: rgba(242, 176, 30, .22); border-radius: 4px; cursor: text; }
+.ed-text[contenteditable] > .ed-tools { display: none; }
+li.ed-li { position: relative; padding-right: 4.5rem; }
+li.ed-li > .ed-tools { top: 50%; transform: translateY(-50%); right: 0; }
+li.ed-li:hover { outline-offset: 3px; }
+.ed-inline { margin-top: .6rem; }

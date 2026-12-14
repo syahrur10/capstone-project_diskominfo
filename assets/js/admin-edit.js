@@ -5,6 +5,7 @@
  * Keamanan: berkas ini publik, tetapi semua simpan/unggah diperiksa server (cookie sesi admin) lewat /api/admin-content.
  */
 import '../css/admin-edit.css';
+import { textEls, listEls, keyOf, listKey, norm } from './texts.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -248,6 +249,100 @@ async function act(sec, i, a) {
 }
 const toolsHtml = (sec, it, i) => `<div class="ed-tools" data-i="${i}"><button type="button" data-a="up" title="Geser ke depan">▲</button><button type="button" data-a="down" title="Geser ke belakang">▼</button><button type="button" data-a="edit">Edit</button>${sec.noDelete && sec.noDelete(it) ? '' : '<button type="button" data-a="del" class="ed-del">Hapus</button>'}</div>`;
 
+/* ---------- Edit tulisan langsung di halaman ---------- */
+let queue = Promise.resolve();
+/** Simpan tanpa memuat ulang halaman (dipakai untuk tulisan, agar bisa mengetik beruntun). */
+function saveQuiet(key, value, msg = 'Tersimpan.') {
+  queue = queue.then(async () => {
+    try { const out = await api('/api/admin-content', { method: 'PUT', json: { key, value } }); state[key] = out.value; toast(msg, 'ok'); }
+    catch (err) { toast(err.message, 'err'); }
+  });
+  return queue;
+}
+const liText = (li) => { const c = li.cloneNode(true); c.querySelectorAll('.ed-tools').forEach((n) => n.remove()); return norm(c.textContent); };
+const textOf = (el) => (el.tagName === 'LI' ? liText(el) : norm(el.textContent));
+function setText(el, t) {
+  if (el.tagName !== 'LI') { el.textContent = t; return; }
+  [...el.childNodes].forEach((n) => { if (!(n.nodeType === 1 && n.classList.contains('ed-tools'))) n.remove(); });
+  el.prepend(document.createTextNode(t));
+}
+/** Ketik langsung di tempat: Enter / klik di luar = simpan, Esc = batal. */
+function startEdit(el, { onCommit, onCancel, selectAll = false }) {
+  if (el.isContentEditable) return;
+  const before = textOf(el);
+  el.setAttribute('contenteditable', 'plaintext-only');
+  if (el.contentEditable !== 'plaintext-only') el.setAttribute('contenteditable', 'true');
+  el.focus();
+  const r = document.createRange(); r.selectNodeContents(el); if (!selectAll) r.collapse(false);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  let cancelled = false;
+  const onKey = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+    else if (e.key === 'Escape') { e.preventDefault(); cancelled = true; el.blur(); }
+  };
+  el.addEventListener('keydown', onKey);
+  el.addEventListener('blur', () => {
+    el.removeEventListener('keydown', onKey); el.removeAttribute('contenteditable');
+    const val = textOf(el);
+    if (cancelled) { setText(el, before); if (onCancel) onCancel(); return; }
+    if (val === before && !selectAll) return;
+    onCommit(val);
+  }, { once: true });
+}
+function commitText(el, val) {
+  const orig = el.dataset.orig, k = keyOf(orig), T = { ...(state.TEKS || {}) };
+  if (!val || val === orig) { delete T[k]; setText(el, orig); } else T[k] = val;
+  state.TEKS = T; saveQuiet('TEKS', T, 'Tulisan tersimpan.');
+}
+function saveList(ul) {
+  const arr = [...ul.querySelectorAll(':scope > li')].map(liText).filter(Boolean);
+  const k = listKey(Number(ul.dataset.li)), T = { ...(state.TEKS || {}) };
+  if (JSON.stringify(arr) === ul.dataset.orig) delete T[k]; else T[k] = arr;
+  state.TEKS = T; saveQuiet('TEKS', T, 'Daftar tersimpan.');
+}
+function editLi(li, ul, isNew) {
+  startEdit(li, {
+    selectAll: isNew,
+    onCommit: (val) => { if (!val) li.remove(); saveList(ul); },
+    onCancel: () => { if (isNew) li.remove(); },
+  });
+}
+function decorateTexts() {
+  textEls().forEach((el) => {
+    if (el.classList.contains('ed-text')) return;
+    el.classList.add('ed-text');
+    el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); startEdit(el, { onCommit: (v) => commitText(el, v) }); });
+  });
+  // data situs yang tampil di halaman (nama kepala sekolah, alamat, telepon, email): disimpan ke Info sekolah
+  document.querySelectorAll('main [data-site]:not(.ed-text)').forEach((el) => {
+    const f = el.dataset.site; if (!['kepsek', 'address', 'phone', 'email'].includes(f)) return;
+    el.classList.add('ed-text');
+    el.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      startEdit(el, { onCommit: (v) => { if (v) save('SITE', { [f]: v }).catch((err) => toast(err.message, 'err')); } });
+    });
+  });
+  listEls().forEach((ul) => {
+    ul.querySelectorAll(':scope > li:not(.ed-li)').forEach((li) => {
+      li.classList.add('ed-li', 'ed-text', 'ed-item');
+      const t = document.createElement('div'); t.className = 'ed-tools'; t.innerHTML = '<button type="button" class="ed-del">Hapus</button>';
+      t.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); li.remove(); saveList(ul); });
+      li.append(t);
+      li.addEventListener('click', (e) => { if (e.target.closest('.ed-tools')) return; e.preventDefault(); editLi(li, ul, false); });
+    });
+    if (!ul.dataset.edAdd) {
+      ul.dataset.edAdd = '1';
+      const d = document.createElement('div'); d.className = 'ed-inline';
+      d.innerHTML = '<button type="button">+ Tambah poin</button>';
+      d.addEventListener('click', () => {
+        const li = document.createElement('li'); li.textContent = 'Poin baru'; ul.append(li);
+        decorateTexts(); editLi(li, ul, true);
+      });
+      ul.after(d);
+    }
+  });
+}
+
 /* ---------- Menempelkan alat ke halaman asli ---------- */
 const ADDS = [ // [pemilih, kunci data] — tombol "+ Tambah" dipasang tepat di bawah daftar yang tampil
   ['[data-render="berita"]', 'BERITA'], ['[data-render="lomba"]', 'LOMBA'], ['[data-render="kurikulum"]', 'KURIKULUM'],
@@ -257,6 +352,7 @@ const ADDS = [ // [pemilih, kunci data] — tombol "+ Tambah" dipasang tepat di 
 const PHOTOS = { kepsek: ['fotoKepsek', 'Foto kepala sekolah'], gedung: ['fotoGedung', 'Foto gedung sekolah'] };
 
 function decorate() {
+  decorateTexts();
   document.querySelectorAll('[data-ek]:not(.ed-done)').forEach((el) => {
     const sec = SECTIONS[el.dataset.ek], i = Number(el.dataset.ei), it = (state[el.dataset.ek] || [])[i];
     if (!sec || !it) return;
@@ -327,7 +423,7 @@ function buildUi() {
     <dialog id="ed-dlg"><form id="ed-form" class="form" method="dialog"></form></dialog>
     <div id="ed-toast" role="status" aria-live="polite"></div>
     <div id="ed-bar" role="region" aria-label="Mode edit">
-      <b>Mode edit</b><span class="hint">Arahkan kursor ke bagian halaman, lalu Edit / Hapus. Klik &quot;+ Tambah&quot; untuk menambah yang baru.</span>
+      <b>Mode edit</b><span class="hint">Klik tulisan mana pun untuk mengubahnya (Enter = simpan, Esc = batal). Arahkan kursor ke kartu / foto untuk Edit / Hapus.</span>
       ${mode === null ? '<span class="warn">Penyimpanan belum aktif: perubahan belum bisa disimpan</span>' : ''}
       <button type="button" class="btn btn-gold" data-b="site">Info sekolah</button>
       <button type="button" class="btn btn-gold" data-b="tautan">Menu Tautan</button>
@@ -343,7 +439,7 @@ function buildUi() {
 }
 
 (async () => {
-  try { const out = await api('/api/admin-content', { cache: 'no-store' }); state = out.effective; mode = out.mode; }
+  try { const out = await api('/api/admin-content', { cache: 'no-store' }); state = out.effective; state.TEKS ||= {}; mode = out.mode; }
   catch { return; } // belum login -> api() sudah mengarahkan ke halaman login
   buildUi(); decorate();
   let queued = false;
