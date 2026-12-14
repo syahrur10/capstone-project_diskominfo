@@ -1,5 +1,10 @@
 
-document.addEventListener("DOMContentLoaded", function () {
+import { PENGUMUMAN, loadLive, EDIT } from "./data/content.js";
+
+// Kalender membaca data Pengumuman yang sama dengan Beranda (diubah lewat mode edit admin).
+await loadLive();
+
+(function () {
   const judulBulan = document.getElementById("judul-bulan");
   const grid = document.getElementById("kalender-grid");
   const agenda = document.getElementById("daftar-agenda");
@@ -36,59 +41,31 @@ document.addEventListener("DOMContentLoaded", function () {
     "Desember"
   ];
 
-  // DATA CONTOH.
-  // Ganti dengan pengumuman resmi sekolah.
-  // Format tanggal wajib YYYY-MM-DD.
-  const events = [
-    {
-      tanggal: "2026-10-05",
-      judul: "Penilaian Tengah Semester",
-      deskripsi: "Pelaksanaan PTS sesuai jadwal sekolah.",
-      kategori: "akademik"
-    },
-    {
-      tanggal: "2026-10-08",
-      judul: "Upacara Bendera",
-      deskripsi: "Kegiatan upacara bendera di sekolah.",
-      kategori: "kegiatan"
-    },
-    {
-      tanggal: "2026-10-09",
-      judul: "Kegiatan Sekolah",
-      deskripsi: "Kegiatan sekolah sesuai agenda yang ditetapkan.",
-      kategori: "kegiatan"
-    },
-    {
-      tanggal: "2026-10-15",
-      judul: "Pembelajaran Normal",
-      deskripsi: "Kegiatan belajar mengajar sesuai jadwal kelas.",
-      kategori: "akademik"
-    },
-    {
-      tanggal: "2026-10-17",
-      judul: "Pembagian Rapor",
-      deskripsi: "Jadwal pembagian rapor sesuai informasi sekolah.",
-      kategori: "akademik"
-    },
-    {
-      tanggal: "2026-10-22",
-      judul: "Kegiatan Pramuka",
-      deskripsi: "Kegiatan kepramukaan di lingkungan sekolah.",
-      kategori: "kegiatan"
-    },
-    {
-      tanggal: "2026-10-28",
-      judul: "Informasi Hari Libur",
-      deskripsi: "Periksa pengumuman resmi untuk kepastian hari libur.",
-      kategori: "libur"
-    }
-  ];
+  // Data dari Pengumuman (content.js / mode edit admin). Format tanggal YYYY-MM-DD.
+  const KATEGORI = ["akademik", "libur", "kegiatan"];
+  const events = PENGUMUMAN
+    .map((p, idx) => ({
+      idx,
+      tanggal: p.date,
+      judul: p.title,
+      deskripsi: p.text || "",
+      kategori: KATEGORI.includes(p.kategori) ? p.kategori : "kegiatan"
+    }))
+    .filter(event => event.tanggal);
 
   // Mulai dari bulan berjalan sesuai waktu perangkat.
   const sekarang = new Date();
   let tahun = sekarang.getFullYear();
   let bulan = sekarang.getMonth();
   let mode = "bulan";
+
+  // Mode edit: ingat bulan yang sedang dibuka saat halaman dimuat ulang setelah menyimpan.
+  if (EDIT) {
+    try {
+      const c = JSON.parse(sessionStorage.getItem("ed-cal"));
+      if (c) { tahun = c[0]; bulan = c[1]; }
+    } catch (e) {}
+  }
 
   const pad = angka => String(angka).padStart(2, "0");
 
@@ -153,6 +130,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Membuat kartu agenda di sebelah kanan.
   function buatKartuAgenda(event) {
     const item = buatElemen("article", "agenda-item");
+    if (EDIT) { item.dataset.ek = "PENGUMUMAN"; item.dataset.ei = event.idx; }
     const tanggalBox = buatElemen("div", "agenda-tanggal");
 
     if (event.kategori === "libur") {
@@ -186,6 +164,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Membuat kalender bulanan.
   function renderKalender() {
     judulBulan.textContent = `${namaBulan[bulan]} ${tahun}`;
+    if (EDIT) sessionStorage.setItem("ed-cal", JSON.stringify([tahun, bulan]));
     grid.replaceChildren();
 
     const hariPertama = new Date(tahun, bulan, 1);
@@ -316,6 +295,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "article",
         `daftar-event ${event.kategori}`
       );
+      if (EDIT) { item.dataset.ek = "PENGUMUMAN"; item.dataset.ei = event.idx; }
 
       const [y, m, d] = event.tanggal.split("-").map(Number);
 
@@ -378,4 +358,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Render pertama kali.
   renderKalender();
-});
+})();

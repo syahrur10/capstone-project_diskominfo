@@ -1,6 +1,6 @@
 /** main.js — menu mobile, renderer data, galeri, form email. */
 import { renderChrome } from './components.js';
-import { SITE, STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, KURIKULUM, SLIDER, loadLive } from './data/content.js';
+import { SITE, STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, KURIKULUM, SLIDER, loadLive, EDIT } from './data/content.js';
 import { icon } from './icons.js';
 import { art } from './chars.js';
 import * as fx from './effects.js';
@@ -24,25 +24,27 @@ toggle.addEventListener('click', () => { const o = menu.classList.toggle('open')
 document.querySelectorAll('.has-sub').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); a.parentElement.classList.toggle('sub-open'); }));
 
 /* Renderer: [data-render="..."] diisi dari content.js */
-const card = (c) => `<article class="card"><div class="media card-media"><span class="ph">${icon(c.icon || 'image', 38)}</span>${c.img ? imgTag(c.img, c.title) : ''}</div>
+/* penanda untuk mode edit admin (tidak ada di tampilan pengunjung) */
+const ek = (k, i) => (EDIT ? ` data-ek="${k}" data-ei="${i}"` : '');
+const card = (c, i, k) => `<article class="card"${ek(k, i)}><div class="media card-media"><span class="ph">${icon(c.icon || 'image', 38)}</span>${c.img ? imgTag(c.img, c.title) : ''}</div>
   <div class="card-body"><div class="card-meta"><span class="tag">${esc(c.tag)}</span>${c.date ? `<span class="date">${fmt(c.date)}</span>` : ''}</div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></article>`;
 const renderers = {
-  stats: () => STATS.map((s) => `<div class="stat">${typeof s.n === 'number' ? `<strong data-count="${s.n}" data-suffix="${esc(s.s)}">0</strong>` : `<strong>${esc(s.n)}</strong>`}<span>${esc(s.l)}</span></div>`).join(''),
-  berita: () => BERITA.map(card).join(''),
-  lomba: () => LOMBA.map(card).join(''),
-  kurikulum: () => KURIKULUM.map((r) => `<tr><td>${esc(r.m)}</td><td>${esc(r.k)}</td></tr>`).join(''),
-  strip: () => GALERI.slice(0, 5).map((g) => `<div class="media"><span class="ph">${icon('image', 34)}</span>${imgTag(g.img, g.title)}</div>`).join(''),
+  stats: () => STATS.map((s, i) => `<div class="stat"${ek('STATS', i)}>${typeof s.n === 'number' ? `<strong data-count="${s.n}" data-suffix="${esc(s.s)}">0</strong>` : `<strong>${esc(s.n)}</strong>`}<span>${esc(s.l)}</span></div>`).join(''),
+  berita: () => BERITA.map((c, i) => card(c, i, 'BERITA')).join(''),
+  lomba: () => LOMBA.map((c, i) => card(c, i, 'LOMBA')).join(''),
+  kurikulum: () => KURIKULUM.map((r, i) => `<tr${ek('KURIKULUM', i)}><td>${esc(r.m)}</td><td>${esc(r.k)}</td></tr>`).join(''),
+  strip: () => GALERI.slice(0, 5).map((g, i) => `<div class="media"${ek('GALERI', i)}><span class="ph">${icon('image', 34)}</span>${imgTag(g.img, g.title)}</div>`).join(''),
   pengumuman: (el) => {
     const list = PENGUMUMAN.slice(0, Number(el.dataset.limit) || 99);
     if (!list.length) return '<p class="empty">Belum ada pengumuman.</p>';
-    return list.map((p) => { const d = new Date(p.date);
-      return `<div class="notice"><div class="notice-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('id-ID', { month: 'short' })}</small></div><div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div></div>`; }).join('');
+    return list.map((p, i) => { const d = new Date(p.date);
+      return `<div class="notice"${ek('PENGUMUMAN', i)}><div class="notice-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('id-ID', { month: 'short' })}</small></div><div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div></div>`; }).join('');
   },
 };
 document.querySelectorAll('[data-render]').forEach((el) => { const r = renderers[el.dataset.render]; if (r) el.innerHTML = r(el); });
 document.querySelectorAll('[data-icon]').forEach((el) => { el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, +el.dataset.size || 24)); });
 document.querySelectorAll('[data-art]').forEach((el) => { el.innerHTML = art(el.dataset.art, +el.dataset.size || 64); });
-document.querySelectorAll('[data-site]').forEach((el) => { el.textContent = SITE[el.dataset.site]; });
+document.querySelectorAll('[data-site]').forEach((el) => { el.textContent = SITE[el.dataset.site]; if (el.dataset.siteHref) el.href = el.dataset.siteHref + SITE[el.dataset.site]; });
 /* Foto yang bisa diganti dari Panel Admin: <div class="media photo" data-photo="kepsek|gedung"> */
 document.querySelectorAll('.media.photo[data-photo]').forEach((box) => {
   const u = SITE[box.dataset.photo === 'kepsek' ? 'fotoKepsek' : 'fotoGedung'];
@@ -55,13 +57,15 @@ document.querySelectorAll('.media.photo[data-photo]').forEach((box) => {
 const hero = $('#hero-slides');
 if (hero) {
   const today = new Date().toISOString().slice(0, 10);
-  const flyers = SLIDER.filter((x) => x.type === 'flyer' && x.aktif !== false && (!x.mulai || today >= x.mulai) && (!x.selesai || today <= x.selesai));
+  const isLive = (x) => x.aktif !== false && (!x.mulai || today >= x.mulai) && (!x.selesai || today <= x.selesai);
+  const flyers = SLIDER.map((x, i) => ({ ...x, i })).filter((x) => x.type === 'flyer' && (EDIT || isLive(x))); // mode edit: tampilkan semua agar bisa diubah
   const def = SLIDER.find((x) => x.type === 'default');
+  if (EDIT && def) { const d = hero.querySelector('.slide-default'); d.dataset.ek = 'SLIDER'; d.dataset.ei = SLIDER.indexOf(def); }
   if (def && def.img) hero.querySelector('.slide-default .hero-bg').style.backgroundImage = `url('${imgUrl(def.img, 'slider')}')`;
   flyers.forEach((f) => {
     const src = imgUrl(f.img, 'slider');
     const pic = `<img class="flyer-img" src="${src}" alt="${esc(f.alt || 'Flyer kegiatan sekolah')}">`;
-    hero.insertAdjacentHTML('beforeend', `<div class="slide slide-flyer" style="--bg:url('${src}')"><div class="flyer-blur"></div>${f.href ? `<a href="${esc(f.href)}">${pic}</a>` : pic}</div>`);
+    hero.insertAdjacentHTML('beforeend', `<div class="slide slide-flyer"${ek('SLIDER', f.i)}${EDIT && !isLive(f) ? ' data-off="1"' : ''} style="--bg:url('${src}')"><div class="flyer-blur"></div>${f.href ? `<a href="${esc(f.href)}">${pic}</a>` : pic}</div>`);
   });
   const slides = [...hero.querySelectorAll('.slide')];
   const sec = $('#hero'), dots = $('.hs-dots'), prev = $('.hs-prev'), next = $('.hs-next');
@@ -88,8 +92,8 @@ if (hero) {
 /* Galeri: filter + lightbox */
 const gal = $('#gallery');
 if (gal) {
-  const draw = (cat) => { gal.innerHTML = GALERI.filter((g) => cat === 'Semua' || g.cat === cat).map((g) =>
-      `<figure class="media" data-src="${esc(imgUrl(g.img))}" data-cap="${esc(g.title)}"><span class="ph">${icon('image', 38)}</span>${imgTag(g.img, g.title)}<figcaption>${esc(g.title)}</figcaption></figure>`).join(''); };
+  const draw = (cat) => { gal.innerHTML = GALERI.map((g, i) => (cat === 'Semua' || g.cat === cat) ?
+      `<figure class="media"${ek('GALERI', i)} data-src="${esc(imgUrl(g.img))}" data-cap="${esc(g.title)}"><span class="ph">${icon('image', 38)}</span>${imgTag(g.img, g.title)}<figcaption>${esc(g.title)}</figcaption></figure>` : '').join(''); };
   const cats = ['Semua', ...new Set(GALERI.map((g) => g.cat))];
   $('#filters').innerHTML = cats.map((c, i) => `<button class="chip ${i ? '' : 'active'}">${esc(c)}</button>`).join('');
   $('#filters').addEventListener('click', (e) => { if (!e.target.classList.contains('chip')) return;
@@ -141,3 +145,6 @@ if (form) {
 }
 
 fx.observe();
+
+/* Mode edit admin (?edit=1): halaman yang sama, ditambah alat edit di tempat */
+if (EDIT) import('./admin-edit.js');

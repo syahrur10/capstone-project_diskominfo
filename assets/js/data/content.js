@@ -28,10 +28,14 @@ export const BERITA = [ // CONTOH
   { tag: 'Kegiatan', title: 'Jumat Bersih & Pembiasaan', date: '2026-09-18', icon: 'leaf', img: 'contoh-3.jpg', text: 'Menumbuhkan karakter peduli lingkungan melalui kerja bakti bersama.' },
 ];
 
-export const PENGUMUMAN = [ // CONTOH
-  { title: 'Jadwal Penilaian Tengah Semester Ganjil', date: '2026-10-05', text: 'Pelaksanaan PTS dimulai pekan depan. Siswa diharap membawa alat tulis lengkap.' },
-  { title: 'Pembagian Rapor Tengah Semester', date: '2026-10-17', text: 'Orang tua/wali diharapkan hadir sesuai jadwal kelas masing-masing.' },
-  { title: 'Libur Peringatan Hari Besar Nasional', date: '2026-10-28', text: 'Kegiatan belajar mengajar diliburkan dan dimulai kembali sesuai kalender pendidikan.' },
+export const PENGUMUMAN = [ // CONTOH — kategori: akademik | libur | kegiatan (warna di kalender halaman Pengumuman)
+  { title: 'Jadwal Penilaian Tengah Semester Ganjil', date: '2026-10-05', kategori: 'akademik', text: 'Pelaksanaan PTS dimulai pekan depan. Siswa diharap membawa alat tulis lengkap.' },
+  { title: 'Pembagian Rapor Tengah Semester', date: '2026-10-17', kategori: 'akademik', text: 'Orang tua/wali diharapkan hadir sesuai jadwal kelas masing-masing.' },
+  { title: 'Libur Peringatan Hari Besar Nasional', date: '2026-10-28', kategori: 'libur', text: 'Kegiatan belajar mengajar diliburkan dan dimulai kembali sesuai kalender pendidikan.' },
+  { title: 'Upacara Bendera', date: '2026-10-08', kategori: 'kegiatan', text: 'Kegiatan upacara bendera di sekolah.' },
+  { title: 'Kegiatan Sekolah', date: '2026-10-09', kategori: 'kegiatan', text: 'Kegiatan sekolah sesuai agenda yang ditetapkan.' },
+  { title: 'Pembelajaran Normal', date: '2026-10-15', kategori: 'akademik', text: 'Kegiatan belajar mengajar sesuai jadwal kelas.' },
+  { title: 'Kegiatan Pramuka', date: '2026-10-22', kategori: 'kegiatan', text: 'Kegiatan kepramukaan di lingkungan sekolah.' },
 ];
 
 export const LOMBA = [ // CONTOH
@@ -88,15 +92,29 @@ export const KURIKULUM = [ // CONTOH
  * Jika gagal / belum ada perubahan, website tetap memakai data bawaan di atas.
  */
 export async function loadLive() {
-  try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 2500);
-    const res = await fetch('/api/content', { signal: ctl.signal });
-    clearTimeout(timer);
-    if (!res.ok) return;
-    const live = await res.json();
-    if (live.SITE) { const { social, ...rest } = live.SITE; Object.assign(SITE, rest); if (social) Object.assign(SITE.social, social); }
-    const lists = { STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, SLIDER, KURIKULUM, TAUTAN };
-    for (const [k, arr] of Object.entries(lists)) if (Array.isArray(live[k])) arr.splice(0, arr.length, ...live[k]);
-  } catch { /* pakai data bawaan */ }
+  livePromise ||= (async () => {
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 2500);
+      let live;
+      if (EDIT) { // mode edit admin: ambil isi terbaru langsung (tanpa cache)
+        const r = await fetch('/api/admin-content', { signal: ctl.signal, cache: 'no-store' });
+        if (r.ok) live = (await r.json()).effective;
+      }
+      if (!live) {
+        const res = await fetch('/api/content', { signal: ctl.signal });
+        if (!res.ok) { clearTimeout(timer); return; }
+        live = await res.json();
+      }
+      clearTimeout(timer);
+      if (live.SITE) { const { social, ...rest } = live.SITE; Object.assign(SITE, rest); if (social) Object.assign(SITE.social, social); }
+      const lists = { STATS, BERITA, PENGUMUMAN, LOMBA, GALERI, SLIDER, KURIKULUM, TAUTAN };
+      for (const [k, arr] of Object.entries(lists)) if (Array.isArray(live[k])) arr.splice(0, arr.length, ...live[k]);
+    } catch { /* pakai data bawaan */ }
+  })();
+  return livePromise;
 }
+let livePromise;
+
+/** true jika halaman dibuka dari Panel Admin (?edit=1): halaman tampil persis seperti aslinya + alat edit. */
+export const EDIT = typeof location !== 'undefined' && /[?&]edit=1(&|$)/.test(location.search);

@@ -26,7 +26,7 @@ const SCHEMA = {
   STATS: (v) => arr(v, (x) => ({ n: /^\d+$/.test(String(x.n).trim()) ? Number(x.n) : text(x.n, 10), s: text(x.s, 5), l: text(x.l, 80) }), 12),
   BERITA: (v) => arr(v, (x) => compact({ tag: text(x.tag, 40), title: text(x.title, 150), date: date(x.date), icon: icon(x.icon), img: img(x.img), text: text(x.text, 1000) })),
   LOMBA: (v) => arr(v, (x) => compact({ tag: text(x.tag, 40), title: text(x.title, 150), icon: icon(x.icon), img: img(x.img), text: text(x.text, 1000) })),
-  PENGUMUMAN: (v) => arr(v, (x) => compact({ title: text(x.title, 150), date: date(x.date), text: text(x.text, 2000) })),
+  PENGUMUMAN: (v) => arr(v, (x) => compact({ title: text(x.title, 150), date: date(x.date), kategori: ['akademik', 'libur', 'kegiatan'].includes(x.kategori) ? x.kategori : undefined, text: text(x.text, 2000) })),
   GALERI: (v) => arr(v, (x) => ({ cat: text(x.cat, 40) || 'Kegiatan', title: text(x.title, 120), img: img(x.img) }), 500),
   SLIDER: (v) => arr(v, (x) => compact({
     type: x.type === 'default' ? 'default' : 'flyer', img: img(x.img), alt: text(x.alt, 150), href: url(x.href),
