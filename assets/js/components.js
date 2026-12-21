@@ -27,7 +27,7 @@ export function renderChrome() {
   document.getElementById('site-header').innerHTML = `
     <div class="topbar"><div class="container">
       <div class="topbar-info"><a href="mailto:${esc(SITE.email)}">${icon('mail', 15)} ${esc(SITE.email)}</a><a href="tel:${esc(SITE.phone)}">${icon('phone', 15)} ${esc(SITE.phone)}</a></div>
-      <div class="topbar-info"><a href="/pages/kontak.html#pengaduan">Kotak pengaduan &amp; umpan balik</a><a href="/pages/login.html" rel="nofollow"><b>Login</b></a></div>
+      <div class="topbar-info"><a href="/pages/kontak.html#pengaduan">Kotak pengaduan &amp; umpan balik</a><span data-user></span><a class="logout" href="/pages/login.html" data-logout><b>Keluar</b></a></div>
     </div></div>
     <header id="main-header"><nav class="container nav-container" aria-label="Navigasi utama">
       <a href="/" class="logo" aria-label="Beranda ${esc(SITE.name)}">
@@ -59,4 +59,13 @@ export function renderChrome() {
       </ul></div>
     </div>
     <div class="copyright">© ${new Date().getFullYear()} ${esc(SITE.name)}, ${esc(SITE.city)}. Seluruh hak cipta dilindungi.</div>`;
+
+  document.querySelector('[data-logout]').addEventListener('click', async (e) => {
+    e.preventDefault();
+    try { await fetch('/api/logout', { method: 'POST' }); } catch { /* abaikan */ }
+    location.href = '/pages/login.html';
+  });
+  fetch('/api/me').then((r) => (r.ok ? r.json() : null)).then((u) => {
+    if (u) document.querySelector('[data-user]').textContent = `Halo, ${u.name}`;
+  }).catch(() => {});
 }

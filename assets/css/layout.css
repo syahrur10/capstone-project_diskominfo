@@ -65,3 +65,12 @@ footer p, footer li { color: #c3cee9; font-size: .93rem; }
 .copyright { border-top: 1px solid rgba(255, 255, 255, .1); padding-block: 1.3rem; text-align: center; font-size: .84rem; color: #93a3c9; }
 @media (max-width: 820px) { .footer-grid { grid-template-columns: 1fr; gap: 2.2rem; } }
 @media (max-width: 700px) { .topbar-info a:first-child { display: none; } .topbar .container { justify-content: center; } }
+
+/* aksen lima warna */
+#main-header::after, footer::before { content: ''; display: block; height: 4px; background: var(--stripe); }
+#main-header::after { position: absolute; left: 0; right: 0; bottom: -4px; }
+footer::before { margin-top: -4.5rem; margin-bottom: 4.5rem; }
+.nav-cta, .nav-cta.active { background: var(--green); }
+.nav-cta:hover { background: var(--green-deep); }
+.topbar .logout { background: var(--red); color: #fff; padding: 0 .8rem; border-radius: 6px; }
+.topbar .logout:hover { color: #fff; filter: brightness(1.1); }

@@ -3,7 +3,9 @@
 /* base.css — token desain (warna dari logo sekolah), tipografi, reset, tombol */
 :root {
   --navy: #12306b; --navy-deep: #0a1b3f; --blue: #1b4a9c;
-  --sun: #f7b500; --gold: #f2b01e; --orange: #f28500; --red: #d7263d; --green: #22b573; --pink: #ff6fa5;
+  --sun: #f7b500; --gold: #f7b500; --red: #c8202f; --green: #17804a; --green-deep: #0f6038;
+  /* garis lima warna sekolah: biru, kuning, hijau, merah di atas putih */
+  --stripe: linear-gradient(90deg, var(--blue) 0 40%, var(--sun) 40% 60%, var(--green) 60% 80%, var(--red) 80%);
   --cream: #fff9eb; --sky: #e8f1ff; --ink: #17203a; --muted: #566078; --line: #e3e8f1; --paper: #f4f6fa; --white: #fff;
 
   --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -35,7 +37,7 @@ p { color: var(--muted); }
 .section-head.center { margin-inline: auto; text-align: center; }
 .section-head p { margin-top: .7rem; }
 .section-head.row { max-width: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
-.link-arrow { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid var(--gold); padding-bottom: 2px; }
+.link-arrow { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; color: var(--navy); border-bottom: 2px solid var(--green); padding-bottom: 2px; }
 .link-arrow:hover { gap: .8rem; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .85rem 1.6rem; border-radius: 8px; font-weight: 700; border: 2px solid transparent; cursor: pointer; font-family: inherit; font-size: .98rem; transition: var(--ease); }
@@ -45,4 +47,4 @@ p { color: var(--muted); }
 .btn-ghost:hover, .btn-outline:hover { background: #fff; color: var(--navy); border-color: #fff; }
 .btn-navy { background: var(--navy); color: #fff; }
 .btn-navy:hover { background: var(--blue); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(18, 48, 107, .28); }
-:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
