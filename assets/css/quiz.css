@@ -119,3 +119,38 @@ details.tech summary { font-weight: 800; color: var(--navy); } details.tech code
 @media (max-width: 1220px) { .deco { display: none; } }
 @media (max-width: 560px) { .topic-cards { grid-template-columns: repeat(2, 1fr); } }
 .quiz-page [hidden] { display: none !important; }
+
+/* kartu kuis berwarna: langit, bendera, bukit berbunga, gambar bergerak */
+.q-card { overflow: hidden; isolation: isolate; padding-top: 3.4rem; padding-bottom: 6rem; background: linear-gradient(#bfe0ff, #e6f4ff 38%, #fff6cf 72%, #e4f6e9); }
+.q-card::before, .q-card::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; }
+.q-card::before { top: 0; height: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='40'%3E%3Cpath d='M0 4h240' stroke='%2312306b' stroke-width='2'/%3E%3Cpath d='M4 4h40l-20 30z' fill='%23c8202f'/%3E%3Cpath d='M52 4h40l-20 30z' fill='%23f7b500'/%3E%3Cpath d='M100 4h40l-20 30z' fill='%2317804a'/%3E%3Cpath d='M148 4h40l-20 30z' fill='%231b4a9c'/%3E%3Cpath d='M196 4h40l-20 30z' fill='%23f28500'/%3E%3C/svg%3E") repeat-x; }
+.q-card::after { bottom: 0; height: 90px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='90'%3E%3Cpath d='M0 50Q80 5 160 50T320 50V90H0z' fill='%23a8e0b8'/%3E%3Cpath d='M0 68Q80 40 160 68T320 68V90H0z' fill='%2366c488'/%3E%3Cg fill='%23c8202f'%3E%3Ccircle cx='54' cy='66' r='5'/%3E%3Ccircle cx='66' cy='66' r='5'/%3E%3Ccircle cx='60' cy='60' r='5'/%3E%3Ccircle cx='60' cy='72' r='5'/%3E%3C/g%3E%3Ccircle cx='60' cy='66' r='4' fill='%23f7b500'/%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='144' cy='76' r='5'/%3E%3Ccircle cx='156' cy='76' r='5'/%3E%3Ccircle cx='150' cy='70' r='5'/%3E%3Ccircle cx='150' cy='82' r='5'/%3E%3C/g%3E%3Ccircle cx='150' cy='76' r='4' fill='%23f7b500'/%3E%3Cg fill='%231b4a9c'%3E%3Ccircle cx='239' cy='62' r='5'/%3E%3Ccircle cx='251' cy='62' r='5'/%3E%3Ccircle cx='245' cy='56' r='5'/%3E%3Ccircle cx='245' cy='68' r='5'/%3E%3C/g%3E%3Ccircle cx='245' cy='62' r='4' fill='%23f7b500'/%3E%3C/svg%3E") repeat-x bottom; }
+.q-card > :not(.scene):not(.sound-btn) { position: relative; z-index: 1; }
+.q-card .sound-btn { z-index: 2; top: 3rem; }
+.q-card .q-text, .q-card .topic-cards div { background: #fff; }
+.q-card .q-text { border-radius: 22px; padding: 1rem; box-shadow: 0 6px 0 rgba(18, 48, 107, .12); }
+.scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.scene span { position: absolute; width: 90px; line-height: 0; animation: floatY 4s ease-in-out infinite; }
+.scene svg { width: 100%; height: auto; }
+.scene .s-cloud { width: 130px; opacity: .9; animation: drift 14s ease-in-out infinite alternate; }
+.scene .s0 { left: 2%; top: 55px; } .scene .s1 { right: 14%; top: 42%; animation-delay: -7s; }
+.scene .s2 { right: 8%; top: 70px; animation: spin 24s linear infinite; }
+.scene .s3 { left: 9%; top: 160px; } .scene .s4 { right: 3%; top: 26%; animation-delay: -1s; }
+.scene .s5 { left: 2%; top: 46%; animation: sway 4s ease-in-out infinite; }
+.scene .s6 { left: 6%; top: 68%; width: 60px; animation-delay: -2s; }
+.scene .s7 { right: 5%; top: 66%; width: 66px; animation: sway 3s ease-in-out infinite; }
+.scene .s8 { left: 11%; bottom: 55px; animation-delay: -3s; }
+@keyframes drift { to { translate: 60px 0; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes sway { 0%, 100% { rotate: -9deg; } 50% { rotate: 9deg; translate: 0 -10px; } }
+@media (max-width: 800px) { .scene span { width: 46px; opacity: .55; } .scene .s-cloud { width: 70px; } .scene .s3, .scene .s6, .scene .s8 { display: none; } .q-card { padding-inline: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .scene span, .deco span { animation: none !important; } }
+/* saat mengerjakan soal: hiasan hanya di pinggir kartu agar soal tetap jelas */
+@media (min-width: 801px) {
+  .q-card:has(.options) { padding-inline: 6rem; }
+  .q-card:has(.options) .scene span { width: 62px; }
+  .q-card:has(.options) .scene :is(.s0, .s3, .s5, .s6, .s8) { left: 14px; }
+  .q-card:has(.options) .scene :is(.s1, .s2, .s4, .s7) { right: 14px; }
+  .q-card:has(.options) .scene .s8 { bottom: 75px; }
+}
+@media (max-width: 800px) { .q-card:has(.options) .scene { display: none; } }

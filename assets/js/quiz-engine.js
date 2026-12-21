@@ -11,12 +11,12 @@
  */
 import { genLagu, genVideo } from './quiz-media.js';
 export const TOPICS = [
-  { id: 'hitung', name: 'Hitung Cepat', icon: 'calc', color: '#ff6b6b' },
-  { id: 'polaAngka', name: 'Pola Angka', icon: 'digits', color: '#4dabf7' },
-  { id: 'polaGambar', name: 'Pola Gambar', icon: 'palette', color: '#51cf66' },
-  { id: 'logika', name: 'Logika', icon: 'puzzle', color: '#f59f00' },
-  { id: 'lagu', name: 'Sambung Lagu', icon: 'speaker', color: '#c8202f' },
-  { id: 'video', name: 'Tebak Video', icon: 'rocket', color: '#1b4a9c' },
+  { id: 'hitung', name: 'Hitung Cepat', icon: 'tHitung', color: '#ff6b6b' },
+  { id: 'polaAngka', name: 'Pola Angka', icon: 'tAngka', color: '#4dabf7' },
+  { id: 'polaGambar', name: 'Pola Gambar', icon: 'tGambar', color: '#51cf66' },
+  { id: 'logika', name: 'Logika', icon: 'tLogika', color: '#f59f00' },
+  { id: 'lagu', name: 'Sambung Lagu', icon: 'tLagu', color: '#c8202f' },
+  { id: 'video', name: 'Tebak Video', icon: 'tVideo', color: '#1b4a9c' },
 ];
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = (a) => a[R(0, a.length - 1)];

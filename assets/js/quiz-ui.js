@@ -10,7 +10,6 @@ let st = null, timerId = null, soundOn = true, locked = false;
 /* avatar lama (emoji) yang tersimpan di perangkat dipetakan ke karakter baru */
 const av = (a) => (AVATARS.includes(a) ? a : 'fox');
 brain.profile.avatar = av(brain.profile.avatar);
-const HOSTS = { hitung: 'panda', polaAngka: 'fox', polaGambar: 'frog', logika: 'owl', lagu: 'bunny', video: 'penguin' };
 const ico = (n, s = 24) => `<span class="ico">${art(n, s)}</span>`;
 const clean = (t) => String(t).replace(/[\u{1F300}-\u{1FAFF}]\uFE0F?/gu, '').trim();
 const speaker = () => art(soundOn ? 'speaker' : 'mute', 36);
@@ -54,7 +53,7 @@ function intro() {
     <p style="font-weight:800;color:var(--navy);margin-top:1.2rem">Pilih temanmu</p>
     <div class="avatars" id="avs">${AVATARS.map((a) => `<button class="avatar ${a === pr.avatar ? 'sel' : ''}" data-a="${a}" aria-label="Karakter ${a}">${art(a, 56)}</button>`).join('')}</div>
     <input class="q-input" id="nm" maxlength="14" placeholder="Nama panggilanmu" value="${pr.name || ''}" aria-label="Nama">
-    <div class="topic-cards">${TOPICS.map((t) => `<div style="--c:${t.color}">${art(HOSTS[t.id], 76)}<b>${t.name}</b></div>`).join('')}</div>
+    <div class="topic-cards">${TOPICS.map((t) => `<div style="--c:${t.color}">${art(t.icon, 84)}<b>${t.name}</b></div>`).join('')}</div>
     <button class="btn btn-primary" id="go" style="font-size:1.3rem">${ico('rocket', 30)} Mulai main!</button>
     ${known ? `<div class="brain" style="margin-top:1.6rem;text-align:left"><div class="ic">${art('bot', 52)}</div><div><b>Otak AI-mu</b><small>Skor Pintar ${brain.skor()}/100 · ${brain.rank()}</small><div class="meter"><i style="width:${brain.skor()}%"></i></div></div><div class="lv">${brain.levelOtak()}<small>LEVEL</small></div></div>
     <button class="btn-soft" id="rst" style="margin-top:1rem">${ico('trash', 22)} Reset Otak AI</button>` : ''}
@@ -79,7 +78,7 @@ function nextQ() {
     <div class="hud"><span class="chip-mini">${ico(av(pr.avatar), 26)}${pr.name}</span><span class="chip-mini">${ico('star', 22)}<b id="sc">${st.score}</b> poin</span><span class="chip-mini">Soal ${st.i + 1}/${ROUND}</span></div>
     <div class="track"><div class="track-fill" style="width:${(st.i / ROUND) * 100}%"></div><div class="rocket" style="left:${(st.i / ROUND) * 100}%">${art('rocket', 38)}</div></div>
     <div class="timer"><i id="tm"></i></div>
-    <div class="mascot"><div class="owl-face" id="owl">${art(HOSTS[q.topic], 104)}</div><div class="bubble" id="say">${['Kamu pasti bisa!', 'Baca pelan-pelan ya.', 'Ayo semangat!', 'Teliti dulu sebelum menjawab!'][st.i % 4]}</div></div>
+    <div class="mascot"><div class="owl-face" id="owl">${art('owl', 104)}</div><div class="bubble" id="say">${['Kamu pasti bisa!', 'Baca pelan-pelan ya.', 'Ayo semangat!', 'Teliti dulu sebelum menjawab!'][st.i % 4]}</div></div>
     <div class="q-meta"><span class="q-topic">${ico(T.icon, 28)}${T.name}</span><span class="q-level">Tingkat ${q.level}/10</span></div>
     <div class="q-text">${rich(q.html)}</div>
     ${q.say ? `<div class="media-bar"><button class="btn-soft" id="say-btn">${ico('speaker', 26)} Dengarkan</button></div>` : ''}
@@ -170,8 +169,16 @@ function drawChart(cv, tr) {
 }
 
 /* hiasan bergambar di sekitar kuis (hanya layar lebar) */
-const deco = ['sun', 'balloon', 'lion', 'butterfly', 'elephant', 'rocket', 'koala', 'star'];
+const deco = ['sun', 'balloon', 'rainbow', 'kite', 'cloud', 'rocket', 'note', 'star'];
 document.querySelector('.quiz-page').insertAdjacentHTML('afterbegin', `<div class="deco" aria-hidden="true">${deco.map((n, i) =>
   `<span style="${i % 2 ? 'right' : 'left'}:${1 + (i % 3)}%;top:${4 + Math.floor(i / 2) * 24}%;animation-delay:-${i}s">${art(n, 90)}</span>`).join('')}</div>`);
+
+/* hiasan bergerak di dalam setiap kartu kuis */
+const SCENE = `<div class="scene" aria-hidden="true">${['cloud', 'cloud', 'sun', 'rainbow', 'balloon', 'kite', 'note', 'star', 'rocket']
+  .map((n, i) => `<span class="s${i} s-${n}">${art(n, 100)}</span>`).join('')}</div>`;
+new MutationObserver(() => {
+  const card = app.querySelector('.q-card');
+  if (card && !card.querySelector('.scene')) card.insertAdjacentHTML('afterbegin', SCENE);
+}).observe(app, { childList: true });
 
 intro();
