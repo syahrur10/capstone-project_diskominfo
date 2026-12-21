@@ -1,35 +1,42 @@
-/** login.js — kirim kredensial ke /api/login, lalu masuk ke dasbor admin. */
-const form = document.getElementById('login-form');
+/** login.js — dipakai halaman Masuk dan Daftar. */
+const form = document.getElementById('auth-form');
 const status = document.getElementById('login-status');
 const btn = form.querySelector('button[type=submit]');
-const pwInput = form.elements.password;
+const label = btn.textContent;
+const isRegister = !!form.elements.confirm;
 
-document.querySelector('.pw-toggle').addEventListener('click', (e) => {
-  const show = pwInput.type === 'password';
-  pwInput.type = show ? 'text' : 'password';
-  e.currentTarget.textContent = show ? 'Sembunyi' : 'Lihat';
-  e.currentTarget.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-});
+document.querySelectorAll('.pw-toggle').forEach((t) => t.addEventListener('click', () => {
+  const input = t.previousElementSibling;
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  t.textContent = show ? 'Sembunyi' : 'Lihat';
+  t.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+}));
+
+/* kembali ke halaman yang tadi dituju (hanya alamat di dalam situs ini) */
+const next = new URLSearchParams(location.search).get('next') || '';
+const safeNext = /^\/pages\/[\w-]+(\.html)?$/.test(next) ? next : '';
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const email = form.elements.email.value.trim();
-  const password = pwInput.value;
-  if (!email || !password) { status.textContent = 'Email dan kata sandi wajib diisi.'; return; }
+  const data = Object.fromEntries(new FormData(form));
+  if (Object.values(data).some((v) => !String(v).trim())) { status.textContent = 'Semua kolom wajib diisi.'; return; }
+  if (isRegister && data.password.length < 8) { status.textContent = 'Kata sandi minimal 8 karakter.'; return; }
+  if (isRegister && data.password !== data.confirm) { status.textContent = 'Kedua kata sandi belum sama.'; return; }
+  delete data.confirm;
 
   btn.disabled = true; btn.textContent = 'Memeriksa…'; status.textContent = '';
   try {
-    const res = await fetch('/api/login', {
+    const res = await fetch(isRegister ? '/api/register' : '/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(data),
     });
     const out = await res.json().catch(() => ({}));
-    if (res.ok && out.ok) { location.replace(out.redirect || '/admin'); return; }
-    status.textContent = out.message || 'Login gagal. Coba lagi.';
+    if (res.ok && out.ok) { location.replace(out.redirect === '/' && safeNext ? safeNext : out.redirect || '/'); return; }
+    status.textContent = out.message || 'Belum berhasil. Coba lagi.';
   } catch {
     status.textContent = 'Tidak dapat terhubung ke server. Periksa koneksi Anda.';
   }
-  pwInput.value = '';
-  btn.disabled = false; btn.textContent = 'Masuk';
+  btn.disabled = false; btn.textContent = label;
 });

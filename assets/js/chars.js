@@ -58,6 +58,12 @@ const ART = {
     ${eyes(36, 64, 52, 5.5)}${blush(26, 74, 64)}<path d="M43 64q7 6 14 0" fill="none"/>
     <circle cx="30" cy="36" r="2.4" fill="#d9bcff" stroke="none"/><circle cx="68" cy="32" r="2" fill="#d9bcff" stroke="none"/>`),
 
+  /* ===== TEMAN BARU ===== */
+  lion: W(`<circle cx="50" cy="55" r="44" fill="#c8642a"/><ellipse cx="50" cy="58" rx="33" ry="31" fill="#ffc54d"/><path d="M42 72q8 7 16 0" fill="none"/><path d="M45 62h10l-5 6z" fill="${INK}"/>${eyes(37, 63, 52)}${blush(27, 73, 66)}`),
+  koala: W(`<circle cx="20" cy="34" r="17" fill="#9aa7b8"/><circle cx="80" cy="34" r="17" fill="#9aa7b8"/><ellipse cx="50" cy="58" rx="33" ry="31" fill="#b7c2d0"/><ellipse cx="50" cy="63" rx="8" ry="11" fill="${INK}"/><path d="M42 79q8 5 16 0" fill="none"/>${eyes(37, 63, 52)}${blush(27, 73, 66)}`),
+  penguin: W(`<ellipse cx="50" cy="55" rx="40" ry="39" fill="#24407a"/><ellipse cx="50" cy="58" rx="33" ry="31" fill="#fff"/><path d="M43 62h14l-7 9z" fill="#ffb020"/>${eyes(37, 63, 52)}${blush(27, 73, 66)}`),
+  elephant: W(`<ellipse cx="18" cy="52" rx="17" ry="24" fill="#8fb4e8"/><ellipse cx="82" cy="52" rx="17" ry="24" fill="#8fb4e8"/><ellipse cx="50" cy="58" rx="33" ry="31" fill="#a9c8f2"/><path d="M45 60v20q0 12 14 8" fill="none" stroke-width="7"/>${eyes(37, 63, 52)}${blush(27, 73, 66)}`),
+
   /* ===== BENDA UNTUK SOAL POLA & LOGIKA ===== */
   apple: W(`<path d="M50 30C30 18 12 34 16 58c4 22 20 32 34 26 14 6 30-4 34-26 4-24-14-40-34-28z" fill="#ff5a5f"/><path d="M50 30q2-12 8-16" fill="none"/><path d="M52 24q14-10 24 0-12 8-24 0z" fill="#4cc766"/><path d="M28 46q2-8 9-10" fill="none" stroke="#fff" stroke-width="3.5" opacity=".7"/>`),
   banana: W(`<path d="M20 22q4 44 40 58 18 6 22-8-26-4-40-30-4-14-22-20z" fill="#ffd93b"/><path d="M20 22q-4-6 2-10l6 6" fill="#8a6b2d"/><path d="M30 34q8 24 34 38" fill="none" stroke="#e5b800" stroke-width="2.5"/>`),
@@ -104,7 +110,7 @@ const ART = {
 };
 ART.rabbit = ART.bunny;
 
-export const AVATARS = ['fox', 'panda', 'tiger', 'frog', 'bunny', 'octo'];
+export const AVATARS = ['fox', 'panda', 'tiger', 'frog', 'bunny', 'octo', 'lion', 'koala', 'penguin', 'elephant'];
 export const art = (name, size = 48, cls = '') =>
   `<svg class="art art-${name} ${cls}" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-hidden="true">${ART[name] || ART.qmark}</svg>`;
 

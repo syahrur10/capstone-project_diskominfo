@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Daftar | SDN Bandarharjo 02 Semarang</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/login.css">
+</head>
+<body class="login-body">
+  <main class="login-wrap">
+    <div class="login-card">
+      <div class="login-side">
+        <img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo SDN Bandarharjo 02">
+        <p class="login-school">SDN Bandarharjo 02 Semarang</p>
+        <p>Berita sekolah, galeri kegiatan, pengumuman, dan Kuis Cerdas dalam satu tempat.</p>
+      </div>
+      <div class="login-main">
+        <h1>Buat akun</h1>
+        <p class="login-sub">Isi data di bawah, cukup sekali saja.</p>
+        <form id="auth-form" novalidate>
+          <label>Nama lengkap
+            <input type="text" name="name" autocomplete="name" required placeholder="Nama kamu">
+          </label>
+          <label>Email
+            <input type="email" name="email" autocomplete="username" required placeholder="nama@email.com">
+          </label>
+          <label>Kata sandi
+            <span class="pw"><input type="password" name="password" autocomplete="new-password" required placeholder="Minimal 8 karakter"><button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi">Lihat</button></span>
+          </label>
+          <label>Ulangi kata sandi
+            <span class="pw"><input type="password" name="confirm" autocomplete="new-password" required placeholder="Ketik sekali lagi"><button type="button" class="pw-toggle" aria-label="Tampilkan kata sandi">Lihat</button></span>
+          </label>
+          <p id="login-status" class="login-status" role="alert" aria-live="polite"></p>
+          <button class="btn btn-navy login-btn" type="submit">Daftar</button>
+        </form>
+        <p class="login-alt">Sudah punya akun? <a href="/pages/login.html">Masuk</a></p>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/assets/js/login.js"></script>
+</body>
+</html>

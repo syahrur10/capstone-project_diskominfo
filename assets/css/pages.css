@@ -125,7 +125,7 @@ tr:last-child td { border-bottom: 0; } tbody tr:hover td { background: var(--pap
 .map { border: 0; width: 100%; height: 300px; border-radius: 12px; margin-top: 1rem; box-shadow: var(--shadow); }
 
 /* PROMO KUIS — satu-satunya blok bernuansa ceria di luar halaman kuis */
-.quiz-promo { position: relative; overflow: hidden; border-radius: 20px; padding: 3.2rem 3.5rem; background: linear-gradient(120deg, #6b3fdc, #ff6fa5 62%, #ffb347); display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; color: #fff; box-shadow: var(--shadow-lg); }
+.quiz-promo { position: relative; overflow: hidden; border-radius: 20px; padding: 3.2rem 3.5rem; background: linear-gradient(120deg, var(--navy), var(--blue)); display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; color: #fff; box-shadow: var(--shadow-lg); }
 .quiz-promo h2, .quiz-promo p { color: #fff; } .quiz-promo h2 { margin-bottom: .7rem; }
 .quiz-promo p { margin-bottom: 1.6rem; max-width: 520px; opacity: .95; }
 .quiz-promo .btn-primary { font-family: 'Fredoka', var(--font-body); }
@@ -150,3 +150,25 @@ tr:last-child td { border-bottom: 0; } tbody tr:hover td { background: var(--pap
   .quiz-promo { padding: 2.2rem; text-align: center; } .quiz-promo p { margin-inline: auto; } .quiz-promo .qp-owl { margin: 0 auto; }
   .cta-band { padding: 2rem; }
 }
+
+/* aksen lima warna: biru dominan; kuning, hijau, merah sebagai penanda */
+.quiz-promo::after { content: ''; position: absolute; inset: auto 0 0; height: 8px; background: var(--stripe); }
+.cta-band { background: var(--green-deep); }
+.cta-band p { color: #e2f3ea; }
+.stat:nth-child(1) strong { color: var(--blue); }
+.stat:nth-child(3) strong { color: var(--green); }
+.stat:nth-child(4) strong { color: var(--red); }
+.stat:nth-child(2) strong { color: var(--navy); }
+.feature:nth-child(1) { border-top-color: var(--blue); }
+.feature:nth-child(2) .icon { background: #fff4cc; color: var(--navy); }
+.feature:nth-child(3) .icon { background: #e3f3ea; color: var(--green); }
+.card:nth-child(3n+2) .tag::before { background: var(--green); }
+.card:nth-child(3n) .tag::before { background: var(--red); }
+.notice-date { background: var(--blue); }
+.notice-date small { color: #fff; }
+.notice:nth-of-type(3n+1) .notice-date { background: var(--red); }
+.notice:nth-of-type(3n) .notice-date { background: var(--green); }
+.check-list li::before { background: var(--green); }
+.signature { border-left-color: var(--red); }
+.form-status.ok { color: var(--green); }
+.form-status.err { color: var(--red); }

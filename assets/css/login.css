@@ -1,20 +1,35 @@
-/* login.css — halaman login admin (memakai token warna dari base.css) */
-.login-body { min-height: 100vh; background: linear-gradient(160deg, var(--navy-deep), var(--navy) 55%, var(--blue)); }
+/* login.css — halaman Masuk & Daftar (memakai token warna dari base.css) */
+.login-body { min-height: 100vh; background: var(--sky); }
 .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
-.login-card { width: min(100%, 410px); background: #fff; border-radius: 16px; padding: 2.2rem 2rem 1.8rem; box-shadow: var(--shadow-lg); text-align: center; }
-.login-logo { height: 72px; width: auto; margin: 0 auto .8rem; }
-.login-card h1 { font-size: 1.9rem; }
-.login-sub { font-size: .92rem; margin: .3rem 0 1.5rem; }
-#login-form { display: grid; gap: 1rem; text-align: left; }
-#login-form label { display: grid; gap: .35rem; font-weight: 700; font-size: .9rem; color: var(--navy); }
-#login-form input { width: 100%; font: inherit; font-weight: 500; color: var(--ink); padding: .75rem .9rem; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; transition: var(--ease); }
-#login-form input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(27, 74, 156, .18); }
+.login-card { width: min(100%, 880px); display: grid; grid-template-columns: .85fr 1fr; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lg); position: relative; }
+.login-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--stripe); }
+.login-side { background: var(--navy); padding: 3rem 2.2rem; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.login-side img { width: 104px; background: #fff; border-radius: 14px; padding: 8px; margin-bottom: 1.4rem; }
+.login-side p { color: #d3dcf2; }
+.login-side .login-school { font-family: var(--font-head); font-size: 1.7rem; line-height: 1.2; color: #fff; margin-bottom: .7rem; }
+.login-main { padding: 2.8rem 2.4rem 2.2rem; }
+.login-main h1 { font-size: 2rem; }
+.login-sub { font-size: .95rem; margin: .3rem 0 1.5rem; }
+#auth-form, #reset-form { display: grid; gap: 1rem; }
+#auth-form label, #reset-form label { display: grid; gap: .35rem; font-weight: 700; font-size: .9rem; color: var(--navy); }
+#auth-form input, #reset-form input { width: 100%; font: inherit; font-weight: 500; color: var(--ink); padding: .75rem .9rem; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
+#auth-form input:focus, #reset-form input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(27, 74, 156, .18); }
 .pw { position: relative; display: block; }
-.pw input { padding-right: 4.6rem; }
+.pw input { padding-right: 5.4rem !important; }
 .pw-toggle { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--blue); font: inherit; font-weight: 700; font-size: .82rem; padding: .35rem .6rem; border-radius: 6px; cursor: pointer; }
 .pw-toggle:hover { background: var(--sky); }
 .login-status { min-height: 1.3rem; font-size: .88rem; font-weight: 600; color: var(--red); }
 .login-btn { width: 100%; }
 .login-btn[disabled] { opacity: .65; cursor: progress; transform: none; box-shadow: none; }
-.login-back { display: inline-block; margin-top: 1.2rem; font-size: .88rem; font-weight: 700; color: var(--muted); }
-.login-back:hover { color: var(--navy); }
+.login-alt { margin-top: 1.2rem; font-size: .92rem; text-align: center; }
+.login-alt a { color: var(--green); font-weight: 800; text-decoration: underline; }
+@media (max-width: 720px) {
+  .login-card { grid-template-columns: 1fr; max-width: 420px; }
+  .login-side { padding: 2rem 1.5rem 1.4rem; align-items: center; text-align: center; }
+  .login-side img { width: 76px; margin-bottom: .8rem; }
+  .login-side .login-school { font-size: 1.35rem; margin: 0; }
+  .login-side p:not(.login-school) { display: none; }
+  .login-main { padding: 1.8rem 1.5rem; }
+}
+.login-forgot { justify-self: end; font-size: .88rem; font-weight: 700; color: var(--blue); }
+.login-status.ok { color: var(--green); }

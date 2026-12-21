@@ -10,6 +10,7 @@ let st = null, timerId = null, soundOn = true, locked = false;
 /* avatar lama (emoji) yang tersimpan di perangkat dipetakan ke karakter baru */
 const av = (a) => (AVATARS.includes(a) ? a : 'fox');
 brain.profile.avatar = av(brain.profile.avatar);
+const HOSTS = { hitung: 'panda', polaAngka: 'fox', polaGambar: 'frog', logika: 'owl', lagu: 'bunny', video: 'penguin' };
 const ico = (n, s = 24) => `<span class="ico">${art(n, s)}</span>`;
 const clean = (t) => String(t).replace(/[\u{1F300}-\u{1FAFF}]\uFE0F?/gu, '').trim();
 const speaker = () => art(soundOn ? 'speaker' : 'mute', 36);
@@ -53,7 +54,7 @@ function intro() {
     <p style="font-weight:800;color:var(--navy);margin-top:1.2rem">Pilih temanmu</p>
     <div class="avatars" id="avs">${AVATARS.map((a) => `<button class="avatar ${a === pr.avatar ? 'sel' : ''}" data-a="${a}" aria-label="Karakter ${a}">${art(a, 56)}</button>`).join('')}</div>
     <input class="q-input" id="nm" maxlength="14" placeholder="Nama panggilanmu" value="${pr.name || ''}" aria-label="Nama">
-    <div class="topic-pills">${TOPICS.map((t) => `<span class="pill" style="background:${t.color}">${art(t.icon, 28)} ${t.name}</span>`).join('')}</div>
+    <div class="topic-cards">${TOPICS.map((t) => `<div style="--c:${t.color}">${art(HOSTS[t.id], 76)}<b>${t.name}</b></div>`).join('')}</div>
     <button class="btn btn-primary" id="go" style="font-size:1.3rem">${ico('rocket', 30)} Mulai main!</button>
     ${known ? `<div class="brain" style="margin-top:1.6rem;text-align:left"><div class="ic">${art('bot', 52)}</div><div><b>Otak AI-mu</b><small>Skor Pintar ${brain.skor()}/100 · ${brain.rank()}</small><div class="meter"><i style="width:${brain.skor()}%"></i></div></div><div class="lv">${brain.levelOtak()}<small>LEVEL</small></div></div>
     <button class="btn-soft" id="rst" style="margin-top:1rem">${ico('trash', 22)} Reset Otak AI</button>` : ''}
@@ -71,18 +72,20 @@ function startRound() { toTop(); st = { i: 0, score: 0, correct: 0, trace: [], u
 function nextQ() {
   if (st.i >= ROUND) return finish();
   locked = false; st.hinted = false;
-  const q = brain.choose(st.prev, st.used); st.q = q; st.prev = q.topic; st.t0 = performance.now();
+  const q = brain.choose(st.prev, st.used, st.per); st.q = q; st.prev = q.topic; st.t0 = performance.now();
   const T = TOPICS.find((t) => t.id === q.topic), pr = brain.profile;
   app.innerHTML = `<div class="q-card">
     <button class="sound-btn" id="snd" aria-label="Suara">${speaker()}</button>
     <div class="hud"><span class="chip-mini">${ico(av(pr.avatar), 26)}${pr.name}</span><span class="chip-mini">${ico('star', 22)}<b id="sc">${st.score}</b> poin</span><span class="chip-mini">Soal ${st.i + 1}/${ROUND}</span></div>
     <div class="track"><div class="track-fill" style="width:${(st.i / ROUND) * 100}%"></div><div class="rocket" style="left:${(st.i / ROUND) * 100}%">${art('rocket', 38)}</div></div>
     <div class="timer"><i id="tm"></i></div>
-    <div class="mascot"><div class="owl-face" id="owl">${art('owl', 104)}</div><div class="bubble" id="say">${['Kamu pasti bisa!', 'Baca pelan-pelan ya.', 'Ayo semangat!', 'Teliti dulu sebelum menjawab!'][st.i % 4]}</div></div>
+    <div class="mascot"><div class="owl-face" id="owl">${art(HOSTS[q.topic], 104)}</div><div class="bubble" id="say">${['Kamu pasti bisa!', 'Baca pelan-pelan ya.', 'Ayo semangat!', 'Teliti dulu sebelum menjawab!'][st.i % 4]}</div></div>
     <div class="q-meta"><span class="q-topic">${ico(T.icon, 28)}${T.name}</span><span class="q-level">Tingkat ${q.level}/10</span></div>
     <div class="q-text">${rich(q.html)}</div>
+    ${q.say ? `<div class="media-bar"><button class="btn-soft" id="say-btn">${ico('speaker', 26)} Dengarkan</button></div>` : ''}
+    ${q.play || q.src ? `<div class="stage" id="stage">${q.src ? `<video src="${q.src}" controls playsinline></video>` : ''}</div>${q.play ? `<div class="media-bar"><button class="btn btn-primary" id="play">Putar video</button></div>` : ''}` : ''}
     <div class="q-hint" id="hint"></div>
-    <div class="options">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd>${rich(o, 52)}</button>`).join('')}</div>
+    <div class="options ${q.say ? 'long' : ''}">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd>${rich(o, 52)}</button>`).join('')}</div>
     <div class="feedback" id="fb"></div>
     <div class="q-actions"><button class="btn-soft" id="hb">${ico('bulb', 22)} Petunjuk (−3 poin)</button><button class="btn btn-navy" id="nx" hidden>${st.i + 1 === ROUND ? 'Lihat hasil' : 'Lanjut'}</button></div>
     <div class="brain"><div class="ic">${art('bot', 52)}</div><div><b>Otak AI menebak:</b> kamu bisa menjawab ini dengan peluang <b>${pct(q.p)}%</b><div class="meter"><i style="width:${pct(q.p)}%"></i></div></div><div class="lv">${brain.levelOtak()}<small>LEVEL OTAK</small></div></div>
@@ -91,6 +94,19 @@ function nextQ() {
   app.querySelectorAll('.opt').forEach((b) => (b.onclick = () => answer(+b.dataset.i)));
   $('#hb').onclick = () => { if (locked || st.hinted) return; st.hinted = true; st.hints++; $('#hint').innerHTML = `${ico('bulb', 24)}${rich(clean(q.hint), 26)}`; $('#hb').disabled = true; beep(900, .1); };
   $('#nx').onclick = () => { st.i++; nextQ(); };
+  clearTimeout(timerId);
+  if (q.say) $('#say-btn').onclick = () => { if (!soundOn || !window.speechSynthesis) return; speechSynthesis.cancel(); speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(q.say), { lang: 'id-ID', rate: .85 })); };
+  if (!q.play && !q.src) return startTimer();
+  // soal video: jawab dan waktu baru aktif setelah videonya selesai
+  const opts = [...app.querySelectorAll('.opt')];
+  opts.forEach((b) => (b.disabled = true));
+  const ready = () => { if (st.q !== q || locked) return; opts.forEach((b) => (b.disabled = false)); startTimer(); };
+  if (q.src) { $('video').onended = ready; $('video').onerror = ready; return; }
+  $('#play').onclick = async () => { $('#play').hidden = true; await q.play($('#stage')); ready(); };
+}
+
+function startTimer() {
+  st.t0 = performance.now();
   const tm = $('#tm'); tm.style.transition = `transform ${TIME}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => (tm.style.transform = 'scaleX(0)')));
   clearTimeout(timerId); timerId = setTimeout(() => answer(-1), TIME * 1000);
 }
@@ -112,7 +128,7 @@ function answer(i) {
 
 addEventListener('keydown', (e) => {
   if (!st || !app.querySelector('.options')) return;
-  if (['1', '2', '3', '4'].includes(e.key) && !locked) answer(+e.key - 1);
+  if (['1', '2', '3', '4'].includes(e.key) && !locked && app.querySelectorAll('.opt')[+e.key - 1]?.disabled === false) answer(+e.key - 1);
   else if ((e.key === 'Enter' || e.key === ' ') && locked && $('#nx') && !$('#nx').hidden) { e.preventDefault(); $('#nx').click(); }
 });
 
@@ -152,5 +168,10 @@ function drawChart(cv, tr) {
   x.strokeStyle = '#4dabf7'; x.lineWidth = 4; x.lineJoin = 'round'; x.beginPath(); tr.forEach((t, i) => (i ? x.lineTo(px(i), py(t.level)) : x.moveTo(px(i), py(t.level)))); x.stroke();
   tr.forEach((t, i) => { x.beginPath(); x.arc(px(i), py(t.level), 7, 0, 7); x.fillStyle = t.y ? '#51cf66' : '#ff6b6b'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); });
 }
+
+/* hiasan bergambar di sekitar kuis (hanya layar lebar) */
+const deco = ['sun', 'balloon', 'lion', 'butterfly', 'elephant', 'rocket', 'koala', 'star'];
+document.querySelector('.quiz-page').insertAdjacentHTML('afterbegin', `<div class="deco" aria-hidden="true">${deco.map((n, i) =>
+  `<span style="${i % 2 ? 'right' : 'left'}:${1 + (i % 3)}%;top:${4 + Math.floor(i / 2) * 24}%;animation-delay:-${i}s">${art(n, 90)}</span>`).join('')}</div>`);
 
 intro();

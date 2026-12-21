@@ -175,3 +175,7 @@ Proyek ini masih dalam tahap pengembangan. Beberapa hal **masih placeholder** da
 ---
 
 <div align="center">Dibuat dengan ❤️ untuk generasi cerdas Bandarharjo</div>
+## 🔐 Akun
+
+Semua halaman wajib login. Pengunjung membuat akun di `/pages/daftar.html`; admin masuk lewat halaman Masuk yang sama.
+Di Vercel wajib ada `AUTH_SECRET` dan Blob store. **Jangan ganti `AUTH_SECRET`** setelah ada pendaftar: akun disimpan terenkripsi dengan kunci itu.

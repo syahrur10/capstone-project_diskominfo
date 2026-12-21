@@ -9,11 +9,14 @@
  *    dengan sedikit bonus untuk topik terlemah.
  * Seluruh data tersimpan di localStorage perangkat anak (tanpa server).
  */
+import { genLagu, genVideo } from './quiz-media.js';
 export const TOPICS = [
   { id: 'hitung', name: 'Hitung Cepat', icon: 'calc', color: '#ff6b6b' },
   { id: 'polaAngka', name: 'Pola Angka', icon: 'digits', color: '#4dabf7' },
   { id: 'polaGambar', name: 'Pola Gambar', icon: 'palette', color: '#51cf66' },
   { id: 'logika', name: 'Logika', icon: 'puzzle', color: '#f59f00' },
+  { id: 'lagu', name: 'Sambung Lagu', icon: 'speaker', color: '#c8202f' },
+  { id: 'video', name: 'Tebak Video', icon: 'rocket', color: '#1b4a9c' },
 ];
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = (a) => a[R(0, a.length - 1)];
@@ -106,16 +109,16 @@ function genLogika(l, used) {
   const opts = shuffle(it.o);
   return { ...mk('logika', it.l, it.q, it.o[0], opts, it.h, it.e) };
 }
-const GEN = { hitung: genHitung, polaAngka: genPolaAngka, polaGambar: genPolaGambar, logika: genLogika };
+const GEN = { hitung: genHitung, polaAngka: genPolaAngka, polaGambar: genPolaGambar, logika: genLogika, lagu: genLagu, video: genVideo };
 
 /* ---------- OTAK AI ---------- */
 const KEY = 'sdn02-brain-v1';
-const W0 = [0.8, -3.2, 0, 0, 0, 0, 1.6, 1.0, -0.6]; // prior: bias, level, topik×4, akurasi topik, akurasi terakhir, kecepatan
+const W0 = [0.8, -3.2, ...TOPICS.map(() => 0), 1.6, 1.0, -0.6]; // prior: bias, level, topik×6, akurasi topik, akurasi terakhir, kecepatan
 export const FEATURE_NAMES = ['bias', 'tingkat soal', ...TOPICS.map((t) => 'topik:' + t.id), 'akurasi topik', 'akurasi terakhir', 'kecepatan'];
 export const TARGET_P = 0.7;
 
 export class Brain {
-  constructor() { this.reset(false); try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.w && s.w.length === W0.length) Object.assign(this, s); } catch {} }
+  constructor() { this.reset(false); try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.w && s.w.length === W0.length) Object.assign(this, s); else if (s) Object.assign(this, { profile: s.profile || this.profile, board: s.board || [] }); } catch {} }
   reset(save = true) {
     Object.assign(this, { w: [...W0], theta: Object.fromEntries(TOPICS.map((t) => [t.id, 3])), topicAcc: Object.fromEntries(TOPICS.map((t) => [t.id, .5])),
       recent: [], speed: .5, n: 0, rounds: 0, profile: this.profile || { name: '', avatar: 'fox' }, board: this.board || [] });
@@ -126,13 +129,13 @@ export class Brain {
   features(topic, level) { return [1, level / 10, ...TOPICS.map((t) => (t.id === topic ? 1 : 0)), this.topicAcc[topic], this.recentAcc(), this.speed]; }
   predict(x) { return sig(x.reduce((s, v, i) => s + v * this.w[i], 0)); }
   /** pilih soal berikutnya yang peluang benarnya mendekati TARGET_P */
-  choose(prevTopic, used) {
+  choose(prevTopic, used, per) {
     const cands = [];
     TOPICS.forEach((t) => {
       if (t.id === prevTopic) return;
       const base = Math.round(this.theta[t.id]);
       [-2, -1, 0, 1, 2].forEach((d) => { const lvl = clamp(base + d, 1, 10), p = this.predict(this.features(t.id, lvl));
-        cands.push({ t, lvl, p, score: Math.abs(p - TARGET_P) - 0.06 * (1 - this.topicAcc[t.id]) + Math.random() * 0.04 }); });
+        cands.push({ t, lvl, p, score: Math.abs(p - TARGET_P) - 0.06 * (1 - this.topicAcc[t.id]) + Math.random() * 0.04 + 0.2 * (per?.[t.id].n || 0) }); }); // topik yang belum muncul didahulukan });
     });
     cands.sort((a, b) => a.score - b.score);
     const c = cands[0], q = GEN[c.t.id](c.lvl, used);

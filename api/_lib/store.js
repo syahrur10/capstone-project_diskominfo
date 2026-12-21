@@ -76,10 +76,63 @@ async function putImage(buffer, ext, folder) {
   throw new Error(NOT_READY);
 }
 
+/** Akun user (sudah terenkripsi). null jika belum terdaftar. */
+async function getUser(id) {
+  const m = mode();
+  if (m === 'local') {
+    try { return fs.readFileSync(path.join(DATA_DIR, 'users', id)); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+  }
+  if (m === 'blob') {
+    const { list } = require('@vercel/blob');
+    const { blobs } = await list({ prefix: `users/${id}`, limit: 100 });
+    if (!blobs.length) return null;
+    // versi setelah ganti sandi (users/<id>/v...) didahulukan dari berkas pendaftaran awal
+    const versions = blobs.filter((b) => b.pathname.startsWith(`users/${id}/`)).sort(byNewest);
+    const res = await fetch((versions[0] || blobs[0]).url);
+    if (!res.ok) throw new Error('Gagal membaca akun');
+    return Buffer.from(await res.arrayBuffer());
+  }
+  throw new Error(NOT_READY);
+}
+
+/** Buat akun baru; gagal jika sudah ada (tidak pernah menimpa). */
+async function createUser(id, data) {
+  const m = mode();
+  if (m === 'local') {
+    fs.mkdirSync(path.join(DATA_DIR, 'users'), { recursive: true });
+    fs.writeFileSync(path.join(DATA_DIR, 'users', id), data, { flag: 'wx' });
+    return;
+  }
+  if (m === 'blob') {
+    const { put } = require('@vercel/blob');
+    await put(`users/${id}.bin`, data, { access: 'public', contentType: 'application/octet-stream', addRandomSuffix: false });
+    return;
+  }
+  throw new Error(NOT_READY);
+}
+
+/** Ganti data akun (setelah reset sandi). Di Blob dibuat versi baru agar tidak tersangkut cache CDN. */
+async function updateUser(id, data) {
+  const m = mode();
+  if (m === 'local') {
+    fs.writeFileSync(path.join(DATA_DIR, 'users', id), data);
+    return;
+  }
+  if (m === 'blob') {
+    const { put, list, del } = require('@vercel/blob');
+    await put(`users/${id}/v${String(Date.now()).padStart(15, '0')}.bin`, data, { access: 'public', contentType: 'application/octet-stream', addRandomSuffix: false });
+    const { blobs } = await list({ prefix: `users/${id}/`, limit: 100 });
+    const old = blobs.sort(byNewest).slice(1);
+    if (old.length) await del(old.map((b) => b.url));
+    return;
+  }
+  throw new Error(NOT_READY);
+}
+
 /** Hanya untuk mode lokal: baca foto dari .data/uploads */
 function localUpload(name) {
   if (!/^[\w.-]+$/.test(name)) return null;
   try { return fs.readFileSync(path.join(UP_DIR, name)); } catch { return null; }
 }
 
-module.exports = { mode, getOverrides, setOverrides, putImage, localUpload, NOT_READY };
+module.exports = { mode, getOverrides, setOverrides, putImage, localUpload, getUser, createUser, updateUser, NOT_READY };
