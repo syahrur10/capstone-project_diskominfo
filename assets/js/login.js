@@ -17,6 +17,12 @@ document.querySelectorAll('.pw-toggle').forEach((t) => t.addEventListener('click
 const next = new URLSearchParams(location.search).get('next') || '';
 const safeNext = /^\/pages\/[\w-]+(\.html)?$/.test(next) ? next : '';
 
+/* datang dari halaman Daftar: beri tahu akun sudah jadi */
+if (!isRegister && new URLSearchParams(location.search).get('daftar') === 'berhasil') {
+  status.textContent = 'Akun berhasil dibuat. Silakan masuk.';
+  status.classList.add('ok');
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(form));
@@ -25,7 +31,7 @@ form.addEventListener('submit', async (e) => {
   if (isRegister && data.password !== data.confirm) { status.textContent = 'Kedua kata sandi belum sama.'; return; }
   delete data.confirm;
 
-  btn.disabled = true; btn.textContent = 'Memeriksa…'; status.textContent = '';
+  btn.disabled = true; btn.textContent = 'Memeriksa…'; status.textContent = ''; status.classList.remove('ok');
   try {
     const res = await fetch(isRegister ? '/api/register' : '/api/login', {
       method: 'POST',

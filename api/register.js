@@ -1,4 +1,4 @@
-/** POST /api/register — body JSON { name, email, password }. Membuat akun user lalu langsung login. */
+/** POST /api/register — body JSON { name, email, password }. Membuat akun user; login dilakukan terpisah. */
 const auth = require('./_lib/auth');
 const store = require('./_lib/store');
 
@@ -25,8 +25,7 @@ module.exports = async function handler(req, res) {
     const id = auth.userId(email);
     if (await store.getUser(id)) return taken();
     await store.createUser(id, auth.seal({ name, email, hash: auth.hashPassword(password), createdAt: new Date().toISOString() }));
-    const token = auth.createToken({ sub: email, role: 'user', name });
-    return auth.sendJson(res, 201, { ok: true, redirect: '/' }, { 'Set-Cookie': auth.sessionCookie(req, token) });
+    return auth.sendJson(res, 201, { ok: true, redirect: '/pages/login.html?daftar=berhasil' });
   } catch (e) {
     console.error('register:', e);
     return fail(500, 'Akun gagal dibuat. Coba lagi sebentar.');
