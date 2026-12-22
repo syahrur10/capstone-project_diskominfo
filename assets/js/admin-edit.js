@@ -478,6 +478,7 @@ function buildUi() {
       ${mode === null ? '<span class="warn">Penyimpanan belum aktif: perubahan belum bisa disimpan</span>' : ''}
       <button type="button" class="btn btn-gold" data-b="site">Info sekolah</button>
       <button type="button" class="btn btn-gold" data-b="tautan">Menu Tautan</button>
+      <a class="btn btn-gold" href="/pages/daftar-user.html">Daftar User</a>
       <a class="btn btn-line" href="${esc(plain.pathname + plain.search + plain.hash)}">Lihat sebagai pengunjung</a>
       <button type="button" class="btn btn-line" data-b="out">Keluar</button>
     </div>`);

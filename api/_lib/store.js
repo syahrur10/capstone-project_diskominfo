@@ -129,10 +129,42 @@ async function updateUser(id, data) {
   throw new Error(NOT_READY);
 }
 
+/** Semua id akun (untuk halaman Daftar User). */
+async function listUserIds() {
+  const m = mode();
+  if (m === 'local') {
+    try { return fs.readdirSync(path.join(DATA_DIR, 'users')); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+  }
+  if (m === 'blob') {
+    const { list } = require('@vercel/blob');
+    const ids = new Set();
+    let cursor;
+    do {
+      const page = await list({ prefix: 'users/', limit: 1000, cursor });
+      page.blobs.forEach((b) => ids.add(b.pathname.slice(6).split(/[./]/)[0]));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+    return [...ids];
+  }
+  throw new Error(NOT_READY);
+}
+
+async function deleteUser(id) {
+  const m = mode();
+  if (m === 'local') { fs.rmSync(path.join(DATA_DIR, 'users', id), { force: true }); return; }
+  if (m === 'blob') {
+    const { list, del } = require('@vercel/blob');
+    const { blobs } = await list({ prefix: `users/${id}`, limit: 100 });
+    if (blobs.length) await del(blobs.map((b) => b.url));
+    return;
+  }
+  throw new Error(NOT_READY);
+}
+
 /** Hanya untuk mode lokal: baca foto dari .data/uploads */
 function localUpload(name) {
   if (!/^[\w.-]+$/.test(name)) return null;
   try { return fs.readFileSync(path.join(UP_DIR, name)); } catch { return null; }
 }
 
-module.exports = { mode, getOverrides, setOverrides, putImage, localUpload, getUser, createUser, updateUser, NOT_READY };
+module.exports = { mode, getOverrides, setOverrides, putImage, localUpload, getUser, createUser, updateUser, listUserIds, deleteUser, NOT_READY };
