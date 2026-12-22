@@ -8,39 +8,39 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/assets/css/base.css">
   <style>
-    body { background: var(--sky); min-height: 100vh; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1rem; }
-    header { background: var(--navy); color: #fff; }
-    header::after { content: ''; display: block; height: 6px; background: var(--stripe); }
-    header .wrap { display: flex; align-items: center; gap: .9rem; padding-block: 1rem; }
-    header img { width: 52px; background: #fff; border-radius: var(--radius); padding: 4px; }
-    header p { font: 600 1.2rem/1.3 var(--font-head); margin-right: auto; }
-    header a { font-weight: 700; border: 1px solid #ffffff66; border-radius: var(--radius); padding: .5rem .9rem; }
-    header a:hover { background: #fff; color: var(--navy); }
-    main { padding-block: 2.5rem; }
-    h1 { font-size: 2.3rem; }
-    .panel { background: #fff; border-radius: 16px; box-shadow: var(--shadow-lg); padding: 1.5rem; margin-top: 1.5rem; }
-    input { width: 100%; font: inherit; padding: .75rem 1rem; background: var(--sky); border: 2px solid var(--line); border-radius: var(--radius); }
-    input:focus { border-color: var(--blue); outline: none; }
-    #info { color: var(--muted); font-weight: 600; margin: 1rem 0; }
-    table { width: 100%; border-collapse: collapse; }
-    th { text-align: left; color: var(--navy); border-bottom: 2px solid var(--navy); padding: .6rem; }
-    td { padding: .8rem .6rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-    tbody tr:hover { background: var(--paper); }
-    td:first-child { font-weight: 700; color: var(--navy); }
-    td button { font: 700 .85rem var(--font-body); margin: .2rem; padding: .5rem .85rem; border-radius: var(--radius); border: 2px solid var(--blue); background: var(--blue); color: #fff; cursor: pointer; }
-    td button.hapus { background: #fff; border-color: var(--red); color: var(--red); }
-    td button.hapus:hover { background: var(--red); color: #fff; }
-    td button:disabled { opacity: .6; cursor: progress; }
-    @media (max-width: 760px) {
-      thead { display: none; }
-      tr, td { display: block; }
-      tr { border-bottom: 2px solid var(--line); padding: .8rem 0; }
-      td { border: 0; padding: .15rem 0; }
+    body.du { background: var(--sky); min-height: 100vh; }
+    body.du .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1rem; }
+    body.du header { background: var(--navy); color: #fff; }
+    body.du header::after { content: ''; display: block; height: 6px; background: var(--stripe); }
+    body.du header .wrap { display: flex; align-items: center; gap: .9rem; padding-block: 1rem; }
+    body.du header img { width: 52px; background: #fff; border-radius: var(--radius); padding: 4px; }
+    body.du header p { font: 600 1.25rem/1.3 var(--font-head); color: #fff; margin: 0 auto 0 0; }
+    body.du header a { font-weight: 700; border: 1px solid #ffffff66; border-radius: var(--radius); padding: .5rem .9rem; }
+    body.du header a:hover { background: #fff; color: var(--navy); }
+    body.du main.wrap { padding-block: 2rem 3rem; }
+    body.du h1 { font-size: 2rem; }
+    body.du .panel { background: #fff; border-radius: 16px; box-shadow: var(--shadow-lg); padding: 1.5rem; margin-top: 1rem; }
+    body.du input { width: 100%; font: inherit; padding: .75rem 1rem; background: var(--sky); border: 2px solid var(--line); border-radius: var(--radius); }
+    body.du input:focus { border-color: var(--blue); outline: none; }
+    body.du #info { color: var(--muted); font-weight: 600; margin: 1rem 0; }
+    body.du table { width: 100%; border-collapse: collapse; }
+    body.du th { text-align: left; color: var(--navy); border-bottom: 2px solid var(--navy); padding: .6rem; }
+    body.du td { padding: .8rem .6rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    body.du tbody tr:hover { background: var(--paper); }
+    body.du td:first-child { font-weight: 700; color: var(--navy); }
+    body.du td button { font: 700 .85rem var(--font-body); margin: .2rem; padding: .5rem .85rem; border-radius: var(--radius); border: 2px solid var(--blue); background: var(--blue); color: #fff; cursor: pointer; }
+    body.du td button.hapus { background: #fff; border-color: var(--red); color: var(--red); }
+    body.du td button.hapus:hover { background: var(--red); color: #fff; }
+    body.du td button:disabled { opacity: .6; cursor: progress; }
+   body.du @media (max-width: 760px) {
+      body.du thead { display: none; }
+      body.du tr, body.du td { display: block; }
+      body.du tr { border-bottom: 2px solid var(--line); padding: .8rem 0; }
+      body.du td { border: 0; padding: .15rem 0; }
     }
   </style>
 </head>
-<body>
+<body class="du">
   <header>
     <div class="wrap">
       <img src="/assets/images/logo-sdn-bandarharjo-02.png" alt="Logo SDN Bandarharjo 02">
