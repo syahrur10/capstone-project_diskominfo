@@ -28,7 +28,8 @@ function render() {
     const tr = document.createElement('tr');
     [u.name, u.email, new Date(u.createdAt).toLocaleDateString('id-ID', { dateStyle: 'long' })]
       .forEach((v) => { tr.insertCell().textContent = v; });
-    tr.insertCell().append(
+    const aksi = tr.insertCell();
+    aksi.append(
       button('Kirim tautan sandi', async () => { $('info').textContent = (await api('/api/forgot', 'POST', { email: u.email })).message; }),
       button('Hapus', async () => {
         if (!confirm(`Hapus akun ${u.email}?`)) return;
@@ -37,6 +38,7 @@ function render() {
         render();
       }),
     );
+    aksi.lastChild.className = 'hapus';
     return tr;
   }));
 }
